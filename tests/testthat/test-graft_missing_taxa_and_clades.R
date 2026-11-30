@@ -130,17 +130,28 @@ test_that("P maps x N simulations give P x N phylograftes, each the manual chain
   expect_equal(names(both), c("hyp_a", "hyp_b"))
   expect_equal(names(both$hyp_a), c("hyp_a_sim_1", "hyp_a_sim_2"))
   expect_s3_class(attr(both, "failed_maps"), "data.frame")
-  seeds <- derive_simulation_seeds(7, 2)
+  # Each map has its own seeds, derived from 'seed'
+  map_seeds <- derive_map_master_seeds(7, 2)
   for (k in 1:2) for (i in 1:2)
   {
+    seeds <- derive_simulation_seeds(map_seeds[k], 2)
     expected <- manual_chain(toy, lists, seed = seeds[i], simmap = maps[[k]])
     expect_true(same_grafted(both[[k]][[i]], expected))
     expect_equal(attr(both[[k]][[i]], "map"), c("hyp_a", "hyp_b")[k])
     expect_s3_class(both[[k]][[i]]$simmap, "simmap")
     expect_equal(sum(both[[k]][[i]]$grafted_tips), 6)
   }
-  # The same map and seed give the same phylogeny for both maps with identical maps (maps are compared with the same random draws)
-  expect_equal(attr(both$hyp_a, "seeds"), attr(both$hyp_b, "seeds") |> stats::setNames(names(attr(both$hyp_a, "seeds"))))
+  expect_equal(unname(attr(both$hyp_a, "seeds")), derive_simulation_seeds(7, 2))
+  expect_equal(unname(attr(both$hyp_b, "seeds")), derive_simulation_seeds(map_seeds[2], 2))
+
+  # With the same seeds in each map (the maps are compared with the same random draws)
+  same <- quiet_graft(graft_missing_taxa_and_clades, toy$phy, lists, method = "uniform", simmap = multi, nb_simulations = 2, seed = 7, same_seed_across_maps = TRUE)
+  expect_equal(attr(same$hyp_a, "seeds"), attr(same$hyp_b, "seeds") |> stats::setNames(names(attr(same$hyp_a, "seeds"))))
+  for (k in 1:2) for (i in 1:2)
+  {
+    expect_true(same_grafted(same[[k]][[i]], manual_chain(toy, lists, seed = derive_simulation_seeds(7, 2)[i], simmap = maps[[k]])))
+  }
+  expect_error(quiet_graft(graft_missing_taxa_and_clades, toy$phy, lists, simmap = multi, same_seed_across_maps = NA), "'same_seed_across_maps' must be TRUE or FALSE")
 })
 
 test_that("return_simmap = FALSE removes the simmap from the output, but the second step still uses the updated simmap",

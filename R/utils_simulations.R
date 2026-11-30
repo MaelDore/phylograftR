@@ -17,6 +17,8 @@
 #     and the first simulations of a longer run are the same as the ones of a shorter run.
 #   * Parallel computation: the simulations (of all the maps) are independent tasks that can be run with the 'future' package (see `run_attempts()`).
 #     The seed of a simulation only depends on its index, so the results are the same as when run sequentially.
+#   * Seeds with several maps ('multiSimmap'): by default each map has its own seeds, derived from 'seed' (see `derive_map_seeds()`), so that the random draws differ among maps.
+#     With 'same_seed_across_maps = TRUE', each map uses the same seeds, so that the differences among the phylogenies of the same simulation only come from the maps.
 #   * Failures: a failure specific to a simulation (stochastic: raised with `stop_simulation_failure()`) skips this simulation with a warning,
 #     whereas any other error (inputs, validation, a problem that would affect all the simulations) stops the whole run.
 
@@ -90,6 +92,62 @@ derive_simulation_seeds <- function (seed, n)
 }
 
 
+#' @title Derive the seeds of the simulations of each map
+#'
+#' @description Gives the seeds of the simulations of each of the maps of a `"multiSimmap"`.
+#'
+#'   With `same_seed_across_maps = TRUE`, each map has the seeds of `derive_simulation_seeds(seed, n)`: the simulation `i` of each map has the same seed, so that the maps are compared with the same random draws.
+#'
+#'   With `same_seed_across_maps = FALSE`, each map has its own master seed (see `derive_map_master_seeds()`; the first map uses `seed`),
+#'   and the seeds of the simulations of a map are `derive_simulation_seeds(<master seed of the map>, n)`. The seeds of a map only depend on `seed` and on the position of the map,
+#'   so they do not change when maps or simulations are added after it.
+#'
+#' @param seed `NULL`, or integer. Seed of the run.
+#' @param n_maps Integer. Number of maps (1 without `"multiSimmap"`).
+#' @param n Integer. Number of seeds per map (the number of attempts).
+#' @param same_seed_across_maps Logical. Whether the maps share the same seeds.
+#'
+#' @noRd
+#'
+#' @return `NULL` if `seed` is `NULL`, otherwise a list with `n_maps` vectors of `n` seeds.
+#'
+
+derive_map_seeds <- function (seed, n_maps, n, same_seed_across_maps)
+{
+  if (is.null(seed)) { return(NULL) }
+  if (same_seed_across_maps || n_maps == 1)
+  {
+    return(rep(list(derive_simulation_seeds(seed, n)), n_maps))
+  }
+  map_seeds <- derive_map_master_seeds(seed, n_maps)
+  lapply(map_seeds, function (map_seed) derive_simulation_seeds(map_seed, n))
+}
+
+
+#' @title Derive the master seeds of the maps from the seed of the run
+#'
+#' @description The master seed of the first map is `seed` itself (so the first map is the same as a run with a single map). The master seeds of the other maps are drawn from a stream
+#'   that is **not** the stream of the simulations of the first map (it is started by a seed derived from `seed`): otherwise the master seed of a map would also be the seed of a simulation of the first map.
+#'   The master seeds of a smaller number of maps are the first master seeds of a larger number of maps.
+#'
+#' @param seed Integer. Seed of the run.
+#' @param n_maps Integer. Number of maps.
+#'
+#' @noRd
+#'
+#' @return A vector of `n_maps` distinct seeds, the first one being `seed`.
+#'
+
+derive_map_master_seeds <- function (seed, n_maps)
+{
+  if (n_maps == 1) { return(seed) }
+  stream_seed <- as.integer((as.numeric(seed) * 48271 + 12345) %% .Machine$integer.max)
+  others <- derive_simulation_seeds(stream_seed, n_maps + 1)[-1]
+  others <- others[others != seed]
+  c(seed, others[seq_len(n_maps - 1)])
+}
+
+
 #' @title Path of the temporary file of a simulation
 #'
 #' @description With several simulations (or several maps), the temporary phylogenies are saved in one file per simulation (and map), to avoid overwriting:
@@ -135,6 +193,25 @@ check_parallel <- function (parallel)
   if (!is.null(parallel) && (!is.logical(parallel) || length(parallel) != 1 || is.na(parallel)))
   {
     stop("'parallel' must be NULL (use the 'future' plan if one is set), TRUE or FALSE.")
+  }
+  invisible(NULL)
+}
+
+
+#' @title Check the argument `same_seed_across_maps`
+#'
+#' @param same_seed_across_maps Argument to check: `TRUE` or `FALSE`.
+#'
+#' @noRd
+#'
+#' @return `NULL`, invisibly. Stops if the argument is not a single `TRUE` or `FALSE`.
+#'
+
+check_same_seed_across_maps <- function (same_seed_across_maps)
+{
+  if (!is.logical(same_seed_across_maps) || length(same_seed_across_maps) != 1 || is.na(same_seed_across_maps))
+  {
+    stop("'same_seed_across_maps' must be TRUE or FALSE.")
   }
   invisible(NULL)
 }
@@ -242,7 +319,7 @@ apply_tasks <- function (tasks, FUN, use_future, seeded)
 #' @param n_maps Integer. Number of maps.
 #' @param map_names `NULL` (a single map, or no map), or names of the maps (used in the messages).
 #' @param nb_simulations,force_simulations See `run_simulations()`.
-#' @param seeds `NULL`, or vector with the seed of each attempt (see `derive_simulation_seeds()`).
+#' @param seeds `NULL`, or vector with the seed of each attempt (see `derive_simulation_seeds()`), shared by all the maps, or list with the vector of seeds of each map (see `derive_map_seeds()`).
 #' @param collect Logical. Whether to gather the warnings of the simulations.
 #' @param parallel,verbose See `resolve_parallel()` and `run_simulations()`.
 #'
@@ -266,7 +343,7 @@ run_attempts <- function (simulate_attempt, n_maps, map_names, nb_simulations, f
     k <- task$map
     attempt <- task$attempt
     map_name <- if (is.null(map_names)) NULL else map_names[k]
-    sim_seed <- if (is.null(seeds)) NULL else seeds[attempt]
+    sim_seed <- if (is.null(seeds)) NULL else if (is.list(seeds)) seeds[[k]][attempt] else seeds[attempt]
     if (verbose && !use_future && !is.null(map_name) && attempt == 1) { cat(paste0(Sys.time(), " - Map ", map_name, " (", k, "/", n_maps, ")\n")) }
 
     warnings_sent <- character(0)
@@ -486,7 +563,8 @@ with_map_context <- function (expr, map_name)
 #' @description Runs the simulations of all the maps with `run_attempts()` (one flat set of tasks: the maps x the simulations, run in parallel if requested), then builds the output of each map.
 #'
 #'   Without `"multiSimmap"` (`multiple = FALSE`), this is the same as `run_simulations()` on the single map (or no map).
-#'   With a `"multiSimmap"`, each map has the same seeds (the maps are compared with the same random draws) and the result is a list with one element per map, named after the map:
+#'   With a `"multiSimmap"`, each map has its own seeds (derived from `seed`, see `derive_map_seeds()`), or the same seeds if `same_seed_across_maps = TRUE` (the maps are then compared with the same random draws).
+#'   The result is a list with one element per map, named after the map:
 #'   a phylogeny if `nb_simulations = 1`, otherwise a `"multiPhylo"` (as in `run_simulations()`) named `"<map>_sim_1"`, `"<map>_sim_2"`, ...
 #'   A map with no simulation obtained is dropped with a warning, and the function stops if no map gives a simulation.
 #'
@@ -495,6 +573,7 @@ with_map_context <- function (expr, map_name)
 #' @param map_names Names of the maps (`NULL` if `multiple = FALSE`).
 #' @param multiple Logical. Whether `simmap` was a `"multiSimmap"`.
 #' @param nb_simulations,force_simulations,seed,verbose,parallel See `run_simulations()`.
+#' @param same_seed_across_maps Logical. With a `"multiSimmap"`, whether each map uses the same seeds (`TRUE`) or its own seeds (`FALSE`, default). No effect with a single map.
 #'
 #' @noRd
 #'
@@ -502,7 +581,7 @@ with_map_context <- function (expr, map_name)
 #'   (data.frame with the columns `map` and `reason` of the maps dropped, 0 row if none). Each phylogeny has the attributes `"seed"` and `"map"`.
 #'
 
-run_maps <- function (simulate_one, prepared, map_names, multiple, nb_simulations, force_simulations, seed, verbose = FALSE, parallel = FALSE)
+run_maps <- function (simulate_one, prepared, map_names, multiple, nb_simulations, force_simulations, seed, same_seed_across_maps = FALSE, verbose = FALSE, parallel = FALSE)
 {
   n_maps <- length(prepared)
   if (multiple && n_maps * nb_simulations > 1000)
@@ -512,7 +591,7 @@ run_maps <- function (simulate_one, prepared, map_names, multiple, nb_simulation
   }
 
   max_attempts <- if (force_simulations) 10 * nb_simulations else nb_simulations
-  seeds <- derive_simulation_seeds(seed, max_attempts)
+  seeds <- derive_map_seeds(seed, n_maps = n_maps, n = max_attempts, same_seed_across_maps = same_seed_across_maps)
   simulate_attempt <- function (k, sim_seed, sim_index)
   {
     simulate_one(tracker = prepared[[k]]$tracker, missing_taxa_list = prepared[[k]]$missing_taxa_list, map_name = if (multiple) map_names[k] else NULL,
@@ -522,14 +601,14 @@ run_maps <- function (simulate_one, prepared, map_names, multiple, nb_simulation
                         force_simulations = force_simulations, seeds = seeds, collect = nb_simulations > 1 || force_simulations, parallel = parallel, verbose = verbose)
   if (!multiple)
   {
-    return(summarise_simulations(state[[1]], nb_simulations = nb_simulations, force_simulations = force_simulations, seeds = seeds, allow_empty = FALSE))
+    return(summarise_simulations(state[[1]], nb_simulations = nb_simulations, force_simulations = force_simulations, seeds = seeds[[1]], allow_empty = FALSE))
   }
 
   results <- list()
   failed_maps <- list()
   for (k in seq_len(n_maps))
   {
-    out <- with_map_context(summarise_simulations(state[[k]], nb_simulations = nb_simulations, force_simulations = force_simulations, seeds = seeds, allow_empty = TRUE), map_names[k])
+    out <- with_map_context(summarise_simulations(state[[k]], nb_simulations = nb_simulations, force_simulations = force_simulations, seeds = seeds[[k]], allow_empty = TRUE), map_names[k])
     if (inherits(out, "phylograftR_no_simulation"))
     {
       reasons <- unique(attr(out, "failed")$reason)

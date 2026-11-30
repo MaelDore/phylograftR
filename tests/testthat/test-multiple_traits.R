@@ -413,7 +413,8 @@ for (name in c("taxa", "clades"))
     colors <- lapply(pairs, function (x) x$color)
     elevations <- lapply(pairs, function (x) x$elevation)
     allowed <- if (name == "taxa") list(c("A", "B"), "high") else list(c("A", "B"), c("low", "high")) # (the stem branches of sister clades can be old)
-    out <- graft_traits(toy, simmap = list(color = as_multi(colors), elevation = as_multi(elevations)), allowed_states = allowed, seed = 11)
+    out <- graft_traits(toy, simmap = list(color = as_multi(colors), elevation = as_multi(elevations)), allowed_states = allowed, seed = 11,
+                        same_seed_across_maps = TRUE)
     # One element per pair (3 and not 9), named map_1, map_2, map_3
     expect_equal(names(out), c("map_1", "map_2", "map_3"))
     expect_equal(nrow(attr(out, "failed_maps")), 0)
@@ -425,6 +426,14 @@ for (name in c("taxa", "clades"))
       expect_equal(out[[k]]$simmap$elevation$maps, single$simmap$elevation$maps)
       expect_equal(attr(out[[k]], "map"), paste0("map_", k))
       if (name == "taxa") expect_true(all(taxa_states(out[[k]]$simmap$elevation, names_all) == "high"))
+    }
+    # By default, each pair has its own seed: the first pair is as when alone with `seed`, the others with their own map seed
+    own <- graft_traits(toy, simmap = list(color = as_multi(colors), elevation = as_multi(elevations)), allowed_states = allowed, seed = 11)
+    map_seeds <- derive_map_master_seeds(11, 3)
+    for (k in 1:3)
+    {
+      single <- graft_traits(toy, simmap = list(color = colors[[k]], elevation = elevations[[k]]), allowed_states = allowed, seed = map_seeds[k])
+      expect_true(same_tree(own[[k]], single))
     }
     # With several simulations: a multiPhylo per pair, named <map>_sim_k
     several <- graft_traits(toy, simmap = list(color = as_multi(colors, c("a", "b", "c")), elevation = as_multi(elevations, c("a", "b", "c"))),

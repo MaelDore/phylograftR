@@ -115,7 +115,7 @@ test_that("run_maps() with a multiSimmap returns a list named after the maps: ph
   {
     expect_s3_class(out1[[k]], "phylo")
     expect_equal(attr(out1[[k]], "map"), c("a", "b", "c")[k])
-    expect_equal(attr(out1[[k]], "seed"), 4L) # same seeds in each map
+    expect_equal(attr(out1[[k]], "seed"), derive_map_master_seeds(4, 3)[k]) # each map has its own seed (the first map uses 'seed')
     expect_equal(unname(out1[[k]]$info["tracker"]), k) # each map has its own tracker
   }
   expect_equal(nrow(attr(out1, "failed_maps")), 0)
@@ -127,11 +127,54 @@ test_that("run_maps() with a multiSimmap returns a list named after the maps: ph
     expect_s3_class(out3[[name]], "multiPhylo")
     expect_equal(names(out3[[name]]), paste0(name, "_sim_", 1:3))
     expect_equal(names(attr(out3[[name]], "seeds")), names(out3[[name]]))
-    expect_equal(unname(attr(out3[[name]], "seeds")), derive_simulation_seeds(4, 3))
+    # The seeds of each map are derived from the seed of the map, and the seed of the map from 'seed'
+    expect_equal(unname(attr(out3[[name]], "seeds")), derive_simulation_seeds(derive_map_master_seeds(4, 2)[match(name, c("a", "b"))], 3))
     expect_equal(attr(out3[[name]][[2]], "map"), name)
     expect_equal(nrow(attr(out3[[name]], "failed")), 0)
   }
+  expect_equal(unname(attr(out3$a, "seeds"))[1], 4L) # the first simulation of the first map uses 'seed'
+  expect_false(any(unname(attr(out3$a, "seeds")) %in% unname(attr(out3$b, "seeds")))) # different seeds in the maps
+})
+
+test_that("derive_map_seeds() gives each map its own seeds, or the same seeds with same_seed_across_maps = TRUE; the seeds of a map do not depend on the maps added after it",
+{
+  expect_null(derive_map_seeds(NULL, 3, 2, FALSE))
+  expect_null(derive_map_seeds(NULL, 3, 2, TRUE))
+  # Same seeds
+  same <- derive_map_seeds(4, 3, 5, TRUE)
+  expect_length(same, 3)
+  for (k in 1:3) { expect_equal(same[[k]], derive_simulation_seeds(4, 5)) }
+  # Own seeds
+  own <- derive_map_seeds(4, 3, 5, FALSE)
+  expect_length(own, 3)
+  expect_equal(own[[1]], derive_simulation_seeds(4, 5)) # the first map is the same as a run with a single map
+  expect_false(any(duplicated(unlist(own))))
+  expect_equal(vapply(own, `[`, numeric(1), 1), derive_map_master_seeds(4, 3)) # the first seed of each map is the seed of the map
+  expect_equal(derive_map_master_seeds(4, 5)[1:3], derive_map_master_seeds(4, 3)) # the seeds of the first maps do not depend on the number of maps
+  # More maps or more simulations do not change the seeds of the first maps and simulations
+  more_maps <- derive_map_seeds(4, 5, 5, FALSE)
+  expect_equal(more_maps[1:3], own)
+  more_sims <- derive_map_seeds(4, 3, 8, FALSE)
+  for (k in 1:3) { expect_equal(more_sims[[k]][1:5], own[[k]]) }
+  # A single map: the same whatever the option
+  expect_equal(derive_map_seeds(4, 1, 5, FALSE), derive_map_seeds(4, 1, 5, TRUE))
+  # Check of the argument
+  expect_error(check_same_seed_across_maps("yes"), "'same_seed_across_maps' must be TRUE or FALSE")
+  expect_error(check_same_seed_across_maps(NA), "'same_seed_across_maps' must be TRUE or FALSE")
+  expect_error(check_same_seed_across_maps(c(TRUE, FALSE)), "'same_seed_across_maps' must be TRUE or FALSE")
+  expect_no_error(check_same_seed_across_maps(TRUE))
+})
+
+test_that("run_maps() with same_seed_across_maps = TRUE uses the same seeds in each map",
+{
+  out1 <- run_maps(fake_map_simulation(), fake_prepared(3), map_names = c("a", "b", "c"), multiple = TRUE, nb_simulations = 1, force_simulations = FALSE, seed = 4, same_seed_across_maps = TRUE)
+  for (k in 1:3) { expect_equal(attr(out1[[k]], "seed"), 4L) }
+  out3 <- run_maps(fake_map_simulation(), fake_prepared(2), map_names = c("a", "b"), multiple = TRUE, nb_simulations = 3, force_simulations = FALSE, seed = 4, same_seed_across_maps = TRUE)
+  for (name in c("a", "b")) { expect_equal(unname(attr(out3[[name]], "seeds")), derive_simulation_seeds(4, 3)) }
   expect_equal(attr(out3$a, "seeds"), setNames(attr(out3$b, "seeds"), names(out3$a)))
+  # Without seed: no seeds whatever the option
+  out_null <- run_maps(fake_map_simulation(), fake_prepared(2), map_names = c("a", "b"), multiple = TRUE, nb_simulations = 2, force_simulations = FALSE, seed = NULL)
+  expect_null(attr(out_null$a, "seeds"))
 })
 
 test_that("run_maps() drops the maps without any simulation with a warning, and stops if no map gives a simulation",
@@ -196,14 +239,26 @@ for (name in names(graft_with_maps))
       expect_s3_class(out[[k]], "phylo")
       expect_s3_class(out[[k]]$simmap, "simmap")
       expect_equal(attr(out[[k]], "map"), paste0("map_", k))
-      expect_equal(attr(out[[k]], "seed"), 5L)
-      # Same as a run with this map alone, and the same seed
-      single <- graft(simmap = maps[[k]], seed = 5)
+      # Each map has its own seed (the first map uses 'seed')
+      map_seed <- derive_map_master_seeds(5, 3)[k]
+      expect_equal(attr(out[[k]], "seed"), map_seed)
+      # Same as a run with this map alone, and its seed
+      single <- graft(simmap = maps[[k]], seed = map_seed)
       expect_true(same_phylo(drop_attr_map(out[[k]]), single))
       if (grepl("^taxa", name)) { expect_true(isTRUE(attr(suppressWarnings(check_grafting_constraints(out[[k]], toy$phy, maps_missing_taxa(toy), verbose = FALSE)), "all_ok"))) }
     }
     # The maps are different hypotheses: the grafted phylogenies are not the same
     expect_false(identical(out$map_1$simmap$maps, out$map_2$simmap$maps))
+
+    # With the same seed in each map: each phylogeny is the same as the single run with its map and 'seed'
+    same_seed <- graft(simmap = as_multi_simmap(maps), seed = 5, same_seed_across_maps = TRUE)
+    for (k in 1:3)
+    {
+      expect_equal(attr(same_seed[[k]], "seed"), 5L)
+      expect_true(same_phylo(drop_attr_map(same_seed[[k]]), graft(simmap = maps[[k]], seed = 5)))
+    }
+    expect_true(same_phylo(drop_attr_map(same_seed$map_1), drop_attr_map(out$map_1))) # the first map is the same in both options
+    expect_error(graft(simmap = as_multi_simmap(maps), same_seed_across_maps = "yes"), "'same_seed_across_maps' must be TRUE or FALSE")
 
     # With names
     named <- graft(simmap = as_multi_simmap(maps, c("hyp_a", "hyp_b", "hyp_c")), seed = 5)
@@ -243,8 +298,13 @@ for (name in names(graft_with_maps))
         expect_true(same_phylo(drop_attr_map(out[[k]][[j]]), single))
       }
     }
-    # The same seeds in each map
-    expect_equal(unname(attr(out$hyp_a, "seeds")), unname(attr(out$hyp_b, "seeds")))
+    # Each map has its own seeds, derived from 'seed'
+    expect_equal(unname(attr(out$hyp_a, "seeds")), derive_simulation_seeds(5, 3))
+    expect_equal(unname(attr(out$hyp_b, "seeds")), derive_simulation_seeds(derive_map_master_seeds(5, 2)[2], 3))
+    # The same seeds in each map with same_seed_across_maps = TRUE
+    same_seed <- graft(simmap = as_multi_simmap(maps, c("hyp_a", "hyp_b")), nb_simulations = 3, seed = 5, same_seed_across_maps = TRUE)
+    expect_equal(unname(attr(same_seed$hyp_a, "seeds")), unname(attr(same_seed$hyp_b, "seeds")))
+    expect_equal(unname(attr(same_seed$hyp_b, "seeds")), derive_simulation_seeds(5, 3))
   })
 
   test_that(paste0("multiSimmap (", name, "): a state absent from one map, or a plain list of maps, stops before any simulation, naming the map"),

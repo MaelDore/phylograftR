@@ -149,6 +149,13 @@
 #'   See the section 'Multiple simulations' for the output, the seeds and the failures.
 #' @param force_simulations Logical. Whether to try new seeds until `nb_simulations` grafted phylogenies are obtained, up to `10 * nb_simulations` attempts
 #'   (see 'Multiple simulations' in Details section). If `FALSE`, the simulations that fail are skipped. Default is `FALSE`.
+#' @param same_seed_across_maps Logical. Only with a `"multiSimmap"` or list of `"multiSimmap"`s provided as `simmap`. Whether each stochastic map uses **the same seeds** (`TRUE`) or **its own seeds** (`FALSE`). Default is `FALSE`.
+#'   With `FALSE`, the seeds of the maps are derived from `seed` (the first map uses `seed`, the other maps use the next seeds of the stream started by `seed`),
+#'   and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting (positions and divergence times of the missing lineages) are then independent among the maps,
+#'   even with `nb_simulations = 1`, so the differences among the grafted phylogenies reflect both the differences among the maps and the stochasticity of the grafting.
+#'   With `TRUE`, the simulation `i` of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+#'   but the grafted phylogenies are not independent replicates of the stochastic process. This introduces pseudo-replication, but it can be meaningful to disentangle the effect of grafting stochasticity from attribute mapping uncertainty.
+#'   The seed of each phylogeny is recorded in its attribute `"seed"` in both cases.
 #' @param parallel Logical or `NULL`. Whether to run the simulations in parallel, with the packages `future` and `future.apply` (**they must be installed separately from phylograftR**).
 #'   Default is `NULL`: the simulations are run in parallel if the user set a `future` plan with several workers beforehand (e.g., `future::plan(future::multisession, workers = 4)`), and sequentially otherwise.
 #'   `FALSE` forces a sequential run, even if a plan is set. `TRUE` execute the `future` plan, but stops with an informative error if the packages are not installed or no plan is set.
@@ -385,6 +392,14 @@
 #' With `nb_simulations = 1`, each element is a grafted phylogeny. With several simulations, each element is a `"multiPhylo"` (see 'Multiple simulations')
 #' with phylogenies named `"<map>_sim_1"`, `"<map>_sim_2"`, ... and the attributes `"seeds"` and `"failed"` of the map.
 #' Each phylogeny can be reproduced alone with its map (as a single `simmap`) and its seed.
+#'
+#' **Seeds across maps**: by default (`same_seed_across_maps = FALSE`), each map has its own seeds, derived from `seed` (the first map uses `seed`, and it sets deterministically the seeds of the other maps),
+#' so the random draws (positions and divergence times of the missing lineages) differ among maps. As a result, even with `nb_simulations = 1`, the differences among the grafted phylogenies reflect both
+#' the differences among the maps and the stochasticity of the grafting.
+#' With `same_seed_across_maps = TRUE`, the simulation `i` of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.
+#' This introduces pseudo-replication, as the grafted phylogenies are not independent replicates of the stochastic process, and lineages grafted in nested clades that do not differ across the stochastic maps will be grafted identically across maps.
+#' However, this option can be meaningful to disentangle the effect of grafting stochasticity from the uncertainty in attribute mapping (i.e., due to the variation across stochastic maps).
+#' The seed of each phylogeny is recorded in its attribute `"seed"` in both cases, and all grafted phylogenies are reproducible.
 #'
 #' A map for which no simulation could be obtained is dropped from the output with a warning, and listed in the attribute `"failed_maps"` of the list
 #' (data.frame with the columns `map` and `reason`). The function stops if no map gives any phylogeny.
@@ -729,6 +744,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
                                 seed = 1234,
                                 nb_simulations = 1, # Number of grafted phylogenies to produce in the same run (a multiPhylo if > 1)
                                 force_simulations = FALSE, # If TRUE, try new seeds until nb_simulations phylogenies are obtained (up to 10 x nb_simulations attempts)
+                                same_seed_across_maps = FALSE, # With a multiSimmap: FALSE = each map has its own seeds (derived from 'seed'); TRUE = all the maps use the same seeds
                                 parallel = NULL, # NULL: run in parallel if a 'future' plan with several workers is set; FALSE: sequential; TRUE: parallel (stops if not possible). Packages 'future' and 'future.apply' (suggested)
                                 save_temp = FALSE, # Save the grafted phylogenies during the process (partial every 'save_temp_every' taxa or groups of taxa, and complete once fully grafted)
                                 save_temp_every = NULL, # NULL: only save the complete phylogenies
@@ -743,6 +759,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
     ## Check 'nb_simulations' and 'force_simulations'
     check_nb_simulations(nb_simulations = nb_simulations, force_simulations = force_simulations)
     check_parallel(parallel)
+    check_same_seed_across_maps(same_seed_across_maps)
     check_save_temp(save_temp = save_temp, save_temp_every = save_temp_every, resume = resume, clean_temp_files = clean_temp_files)
 
     ## Check 'method'
@@ -1521,7 +1538,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
   ## Run the simulations for the given nb of iterations, and forcing rule
   # With a 'multiSimmap': a list with the simulations of each map (see Details)
   phy_all_sims <- run_maps(simulate_one = simulate_one, prepared = prepared_maps, map_names = simmap_input$names, multiple = simmap_input$multiple,
-                           nb_simulations = nb_simulations, force_simulations = force_simulations, seed = seed, verbose = verbose, parallel = parallel)
+                           nb_simulations = nb_simulations, force_simulations = force_simulations, seed = seed, same_seed_across_maps = same_seed_across_maps, verbose = verbose, parallel = parallel)
 
   # Delete all the temporary files of the run: only reached if the run was completed without crashing (a crash keeps the files, so the run can be resumed)
   if (save_temp && clean_temp_files)

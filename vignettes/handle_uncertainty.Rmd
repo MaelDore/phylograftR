@@ -266,7 +266,12 @@ sum(sapply(grafted_crossed, length))
 names(grafted_crossed$map_1)
 ```
 
-The seeds of the simulations are the **same in each map** (the simulation 1 of each map uses `seed`, the simulation 2 of each map uses the second seed, etc.).
+By default, **each map has its own series of seeds** (`same_seed_across_maps = FALSE`): the map 1 uses `seed` for its first simulation, and the other maps use seeds derived from `seed`, so that the stochastic draws of the grafted taxa and clades differ among maps even when `nb_simulations = 1`.
+The differences among grafted phylogenies then reflect **both the variation among maps and the stochasticity of the grafting**, without pseudo-replication.
+The seeds of a map do not change when you add maps or simulations to a later run.
+
+If you want the differences among grafted phylogenies to be due **only to the maps**, set `same_seed_across_maps = TRUE`: the simulation 1 of each map then uses `seed`, the simulation 2 of each map uses the second seed, etc. (the same random draws are applied to every map). This introduces **pseudo-replication**, but it can be meaningful to disentangle the effect of **grafting stochasticity** from the **uncertainty in attribute mapping** (i.e., due to the variation across stochastic maps).
+
 Each phylogeny can be **reproduced alone** from its map (as a single `simmap`) and its seed, which is stored in the attribute `"seeds"` of the map:
 
 ```{r crossed_reproduce}
@@ -286,8 +291,16 @@ all.equal(map_3_sim_2_alone$edge, grafted_crossed$map_3[["map_3_sim_2"]]$edge)
 all.equal(map_3_sim_2_alone$edge.length, grafted_crossed$map_3[["map_3_sim_2"]]$edge.length)
 ```
 
+```{r crossed_same_seed, eval = FALSE}
+# ------ Use the same seeds in every map ------ #
 
-We can compare how much of the variation among grafted phylogenies is **due to the maps** or **due to the simulations**, with the grafting ages:
+grafted_same_seed <- graft_missing_taxa(phy = toy_backbone, missing_taxa_list = taxa_colors,
+                                        simmap = toy_multiSimmap, nb_simulations = 3,
+                                        same_seed_across_maps = TRUE, verbose = FALSE, seed = 1)
+```
+
+
+By setting set `same_seed_across_maps = TRUE`, we can compare how much of the variation among grafted phylogenies is **due to the maps** or **due to the simulations**, with the grafting ages:
 
 ```{r crossed_info}
 # ------ Variation among maps and within maps ------ #
@@ -315,7 +328,7 @@ data.frame(SD_within_maps = round(sd_within, 2), SD_between_maps = round(apply(s
 In most cases, **both sources of uncertainty contribute**. Here, the variation among the simulations of a map is larger than the variation among the mean ages of the maps, but this depends on the taxon and on how much the constraint changes from one map to the next. The maps also change the **branches** that can be used, not only the ages.
 
 A `SD_between_maps` of `0.00` means that all the maps have the same mean age. This is the case for `New_sp6`.
-It is a particular case: `New_sp6` has a target clade made of a single tip and **all colors allowed**, so its constraints are **the same in all the maps**.
+It is a particular case: `New_sp6` has a target clade made of a single tip and **all colors allowed**, so its constraints are **the same in all the maps**, and since we set `same_seed_across_maps = TRUE`, the stochastic draws were the same across all maps.
 
 ### Beware of the inflation
 

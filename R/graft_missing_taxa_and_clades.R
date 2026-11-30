@@ -64,6 +64,11 @@
 #' @param nb_simulations Integer. Number of simulations, i.e., of grafted phylogenies (with both steps) to produce per map. Default is `1`.
 #' @param force_simulations Logical. Whether to try new seeds until `nb_simulations` complete grafted phylogenies are obtained, up to `10 * nb_simulations` attempts.
 #'   A failure at **any** step skips the simulation, and the attempt is made again with a new seed (both steps are redone). Default is `FALSE`.
+#' @param same_seed_across_maps Logical. Only with a `"multiSimmap"`. Whether each map uses **the same seeds** (`TRUE`) or **its own seeds** (`FALSE`). Default is `FALSE`.
+#'   With `FALSE`, the seeds of the maps are derived from `seed` (the first map uses `seed`, the other maps use the next seeds of the stream started by `seed`),
+#'   and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting are then independent among the maps, even with `nb_simulations = 1`.
+#'   With `TRUE`, the simulation `i` of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+#'   but the grafted phylogenies are not independent replicates of the stochastic process. See [`graft_missing_taxa()`][graft_missing_taxa]. The seed of each phylogeny is in its attribute `"seed"` in both cases.
 #' @param parallel Logical or `NULL`. Whether to run the simulations in parallel, with the packages `future` and `future.apply` (**they must be installed separately from phylograftR**).
 #'   Each task is one simulation (**both steps** of one map and one simulation). See [`graft_missing_taxa()`][graft_missing_taxa] for the details. Default is `NULL`.
 #' @param save_temp Logical. Whether to save the grafted phylogenies during the process, to recover from a crash or an interruption of long runs
@@ -124,6 +129,9 @@
 #' With a `"multiSimmap"`, every map is used for `nb_simulations` simulations, and the output is a list with one element per map, as in [`graft_missing_taxa()`][graft_missing_taxa]
 #' (with the attribute `"failed_maps"`). **Each simulation uses the same map for both steps**: the updated map of the first step constrains the second step.
 #' Maps of several traits are paired as in the individual functions.
+#'
+#' **Seeds across maps**: by default (`same_seed_across_maps = FALSE`), each map has its own seeds, derived from `seed` (the first map uses `seed`): the random draws differ among maps.
+#' With `same_seed_across_maps = TRUE`, the simulation `i` of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.
 #'
 #' ### Temporary saves and resuming
 #'
@@ -276,6 +284,7 @@ graft_missing_taxa_and_clades <- function (phy, # Backbone phylogeny
                                            seed = 1234,
                                            nb_simulations = 1, # Number of grafted phylogenies per map
                                            force_simulations = FALSE, # If TRUE, try new seeds until nb_simulations complete phylogenies are obtained
+                                           same_seed_across_maps = FALSE, # With a multiSimmap: FALSE = each map has its own seeds (derived from 'seed'); TRUE = all the maps use the same seeds
                                            parallel = NULL, # NULL, FALSE or TRUE
                                            save_temp = FALSE, # Save the grafted phylogenies during the process
                                            save_temp_every = NULL, # NULL: only save the complete phylogenies of each step
@@ -289,6 +298,7 @@ graft_missing_taxa_and_clades <- function (phy, # Backbone phylogeny
   {
     check_nb_simulations(nb_simulations = nb_simulations, force_simulations = force_simulations)
     check_parallel(parallel)
+    check_same_seed_across_maps(same_seed_across_maps)
     check_save_temp(save_temp = save_temp, save_temp_every = save_temp_every, resume = resume, clean_temp_files = clean_temp_files)
 
     ## Check 'phy'
@@ -431,7 +441,7 @@ graft_missing_taxa_and_clades <- function (phy, # Backbone phylogeny
   }
 
   phy_all_sims <- run_maps(simulate_one = simulate_one, prepared = prepared_maps, map_names = simmap_input$names, multiple = simmap_input$multiple,
-                           nb_simulations = nb_simulations, force_simulations = force_simulations, seed = seed, verbose = verbose, parallel = parallel)
+                           nb_simulations = nb_simulations, force_simulations = force_simulations, seed = seed, same_seed_across_maps = same_seed_across_maps, verbose = verbose, parallel = parallel)
 
   # The attribute "failed" always has the column 'step' (so its format does not depend on the failures)
   phy_all_sims <- add_step_column_failed(phy_all_sims)

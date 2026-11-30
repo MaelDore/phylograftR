@@ -603,7 +603,7 @@ test_that("remove_temp_files() warns about the files it cannot delete", {
 })
 
 test_that("The arguments follow the blocks of the Details: inputs, method, constraints, richness, attributes, multi-run, saving and resuming, technical, verbose", {
-  common_tail <- c("seed", "nb_simulations", "force_simulations", "parallel", "save_temp", "save_temp_every", "temp_file_path", "clean_temp_files", "resume", "ultrametric_tol", "verbose")
+  common_tail <- c("seed", "nb_simulations", "force_simulations", "same_seed_across_maps", "parallel", "save_temp", "save_temp_every", "temp_file_path", "clean_temp_files", "resume", "ultrametric_tol", "verbose")
   expect_equal(names(formals(graft_missing_taxa)),
                c("phy", "missing_taxa_list", "method", "min_tips", "return_BD_model_summary", "include_target_clade_stem", "use_excluded_subclades", "exclude_subclades_stem", "total_richness_per_clades",
                  "simmap", "allowed_states", "treat_states_as_ranges", "return_simmap", "min_valid_fraction", "max_age_redraws", common_tail))
