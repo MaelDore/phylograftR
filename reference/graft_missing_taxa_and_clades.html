@@ -21,7 +21,7 @@ The grafted tips and branches of the output (grafted_tips and grafted_edges) ide
 
     <a class="navbar-brand me-2" href="../index.html">phylograftR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,6 +115,7 @@ but <strong>each phylogeny includes both the grafted taxa and the grafted clades
 <span>  seed <span class="op">=</span> <span class="fl">1234</span>,</span>
 <span>  nb_simulations <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  force_simulations <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  same_seed_across_maps <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  save_temp <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  save_temp_every <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -216,6 +217,14 @@ The seed of each phylogeny is recorded (see 'Multiple simulations'). Set to <cod
 <dt id="arg-force-simulations">force_simulations<a class="anchor" aria-label="anchor" href="#arg-force-simulations"></a></dt>
 <dd><p>Logical. Whether to try new seeds until <code>nb_simulations</code> complete grafted phylogenies are obtained, up to <code>10 * nb_simulations</code> attempts.
 A failure at <strong>any</strong> step skips the simulation, and the attempt is made again with a new seed (both steps are redone). Default is <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-same-seed-across-maps">same_seed_across_maps<a class="anchor" aria-label="anchor" href="#arg-same-seed-across-maps"></a></dt>
+<dd><p>Logical. Only with a <code>"multiSimmap"</code>. Whether each map uses <strong>the same seeds</strong> (<code>TRUE</code>) or <strong>its own seeds</strong> (<code>FALSE</code>). Default is <code>FALSE</code>.
+With <code>FALSE</code>, the seeds of the maps are derived from <code>seed</code> (the first map uses <code>seed</code>, the other maps use the next seeds of the stream started by <code>seed</code>),
+and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting are then independent among the maps, even with <code>nb_simulations = 1</code>.
+With <code>TRUE</code>, the simulation <code>i</code> of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+but the grafted phylogenies are not independent replicates of the stochastic process. See <code><a href="graft_missing_taxa.html">graft_missing_taxa()</a></code>. The seed of each phylogeny is in its attribute <code>"seed"</code> in both cases.</p></dd>
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
@@ -328,6 +337,8 @@ Any other error (invalid inputs, no branch available for a taxon, ...) stops the
 <p>With a <code>"multiSimmap"</code>, every map is used for <code>nb_simulations</code> simulations, and the output is a list with one element per map, as in <code><a href="graft_missing_taxa.html">graft_missing_taxa()</a></code>
 (with the attribute <code>"failed_maps"</code>). <strong>Each simulation uses the same map for both steps</strong>: the updated map of the first step constrains the second step.
 Maps of several traits are paired as in the individual functions.</p>
+<p><strong>Seeds across maps</strong>: by default (<code>same_seed_across_maps = FALSE</code>), each map has its own seeds, derived from <code>seed</code> (the first map uses <code>seed</code>): the random draws differ among maps.
+With <code>same_seed_across_maps = TRUE</code>, the simulation <code>i</code> of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.</p>
 </div>
 
 <div class="section">
@@ -440,8 +451,8 @@ See <code><a href="graft_missing_taxa.html">graft_missing_taxa()</a></code> for 
 <span class="r-out co"><span class="r-pr">#&gt;</span>     step         b         d       rho</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   taxa 0.4232011 0.3643189 0.5666667</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   taxa 1.2056495 1.1935930 0.5600000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   taxa 0.9835117 0.9736766 0.5200000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 clades 1.1469268 1.1354575 0.6000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   taxa 0.9835116 0.9736765 0.5200000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 clades 1.1469268 1.1354576 0.6000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 clades 0.2777746 0.2301469 1.0000000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- Use several stochastic maps as constraints --- #</span></span></span>

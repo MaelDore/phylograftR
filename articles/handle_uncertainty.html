@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylograftR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Handle uncertainty: simulations, stochastic maps and backbones</h1>
                         <h4 data-toc-skip class="author">Maël Doré</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-11-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/MaelDore/phylograftR/blob/master/vignettes/handle_uncertainty.Rmd" class="external-link"><code>vignettes/handle_uncertainty.Rmd</code></a></small>
       <div class="d-none name"><code>handle_uncertainty.Rmd</code></div>
@@ -334,7 +334,7 @@ taxon is not grafted in the same location from one map to the next:</p>
 <span><span class="co"># Number of different branches used for each taxon across the 10 maps</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">info_maps</span><span class="op">$</span><span class="va">parent_node</span>, <span class="va">info_maps</span><span class="op">$</span><span class="va">Taxon_name</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; New_sp1 New_sp2 New_sp3 New_sp4 New_sp5 New_sp6 New_sp7 </span></span>
-<span><span class="co">#&gt;       1       4       2       4       2       1       2</span></span></code></pre></div>
+<span><span class="co">#&gt;       2       8       8       8       7       1       4</span></span></code></pre></div>
 <p>The variability depends on the taxon: it is higher for the taxa whose
 allowed states, and thus the available branches, change more among the
 maps.</p>
@@ -370,21 +370,21 @@ other maps are returned, and the dropped map is listed in the attribute
 <span><span class="va">grafted_dropped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graft_missing_taxa.html">graft_missing_taxa</a></span><span class="op">(</span>phy <span class="op">=</span> <span class="va">toy_backbone</span>, missing_taxa_list <span class="op">=</span> <span class="va">taxa_colors</span>,</span>
 <span>                                      simmap <span class="op">=</span> <span class="va">toy_multiSimmap</span>, max_age_redraws <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>                                      verbose <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Map 'map_7': none of the 1 simulation(s) could be obtained, the map is dropped from the output.</span></span>
+<span><span class="co">#&gt; Warning: Map 'map_2': none of the 1 simulation(s) could be obtained, the map is dropped from the output.</span></span>
 <span><span class="co">#&gt; Reasons:</span></span>
 <span><span class="co">#&gt;   - No usable divergence age was found for 1 taxa of the target clade defined by t26, t18 after 3 redraws of their divergence ages ('max_age_redraws').</span></span>
 <span><span class="co">#&gt; Time window of the divergence ages: from age 0 to age 50 (stem age of the target clade).</span></span>
 <span><span class="co">#&gt; Share of this window crossed by the available branches in the allowed states (current tree):</span></span>
-<span><span class="co">#&gt;   - New_sp1: 46.72% (allowed states: red, green)</span></span>
+<span><span class="co">#&gt;   - New_sp1: 50.03% (allowed states: red, green)</span></span>
 <span><span class="co">#&gt; No available branch crosses the ages drawn: the part of the time window where branches are available is too narrow or too far from the ages expected from the diversification model.</span></span>
 <span><span class="co">#&gt; Increase 'max_age_redraws', extend the allowed states, or use method = 'uniform'.</span></span>
 <span></span>
 <span><span class="co"># An output is produced, without the map(s) that failed</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">grafted_dropped</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "map_1"  "map_2"  "map_3"  "map_4"  "map_5"  "map_6"  "map_8"  "map_9" </span></span>
+<span><span class="co">#&gt; [1] "map_1"  "map_3"  "map_4"  "map_5"  "map_6"  "map_7"  "map_8"  "map_9" </span></span>
 <span><span class="co">#&gt; [9] "map_10"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grafted_dropped</span>, <span class="st">"failed_maps"</span><span class="op">)</span><span class="op">$</span><span class="va">map</span></span>
-<span><span class="co">#&gt; [1] "map_7"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "map_2"</span></span></code></pre></div>
 <p>With more maps or simulations, <code>force_simulations = TRUE</code>
 tries new seeds until the requested number of phylogenies is obtained,
 so that fewer maps are dropped. With the default
@@ -478,12 +478,28 @@ phylogenies</strong>.</p>
 <span><span class="co"># Names of the phylogenies in the first map: "&lt;map&gt;_sim_&lt;k&gt;"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">grafted_crossed</span><span class="op">$</span><span class="va">map_1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "map_1_sim_1" "map_1_sim_2" "map_1_sim_3" "map_1_sim_4" "map_1_sim_5"</span></span></code></pre></div>
-<p>The seeds of the simulations are the <strong>same in each
-map</strong> (the simulation 1 of each map uses <code>seed</code>, the
-simulation 2 of each map uses the second seed, etc.). Each phylogeny can
-be <strong>reproduced alone</strong> from its map (as a single
-<code>simmap</code>) and its seed, which is stored in the attribute
-<code>"seeds"</code> of the map:</p>
+<p>By default, <strong>each map has its own series of seeds</strong>
+(<code>same_seed_across_maps = FALSE</code>): the map 1 uses
+<code>seed</code> for its first simulation, and the other maps use seeds
+derived from <code>seed</code>, so that the stochastic draws of the
+grafted taxa and clades differ among maps even when
+<code>nb_simulations = 1</code>. The differences among grafted
+phylogenies then reflect <strong>both the variation among maps and the
+stochasticity of the grafting</strong>, without pseudo-replication. The
+seeds of a map do not change when you add maps or simulations to a later
+run.</p>
+<p>If you want the differences among grafted phylogenies to be due
+<strong>only to the maps</strong>, set
+<code>same_seed_across_maps = TRUE</code>: the simulation 1 of each map
+then uses <code>seed</code>, the simulation 2 of each map uses the
+second seed, etc. (the same random draws are applied to every map). This
+introduces <strong>pseudo-replication</strong>, but it can be meaningful
+to disentangle the effect of <strong>grafting stochasticity</strong>
+from the <strong>uncertainty in attribute mapping</strong> (i.e., due to
+the variation across stochastic maps).</p>
+<p>Each phylogeny can be <strong>reproduced alone</strong> from its map
+(as a single <code>simmap</code>) and its seed, which is stored in the
+attribute <code>"seeds"</code> of the map:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Reproduce one phylogeny of the crossed output ------ #</span></span>
 <span></span>
@@ -491,7 +507,7 @@ be <strong>reproduced alone</strong> from its map (as a single
 <span><span class="va">seed_map_3_sim_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grafted_crossed</span><span class="op">$</span><span class="va">map_3</span>, <span class="st">"seeds"</span><span class="op">)</span><span class="op">[</span><span class="st">"map_3_sim_2"</span><span class="op">]</span></span>
 <span><span class="va">seed_map_3_sim_2</span></span>
 <span><span class="co">#&gt; map_3_sim_2 </span></span>
-<span><span class="co">#&gt;  1140350788</span></span>
+<span><span class="co">#&gt;   405214129</span></span>
 <span></span>
 <span><span class="co"># Graft again with the map 3 alone (a single simmap) and this seed</span></span>
 <span><span class="va">map_3_sim_2_alone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graft_missing_taxa.html">graft_missing_taxa</a></span><span class="op">(</span>phy <span class="op">=</span> <span class="va">toy_backbone</span>, missing_taxa_list <span class="op">=</span> <span class="va">taxa_colors</span>,</span>
@@ -503,10 +519,17 @@ be <strong>reproduced alone</strong> from its map (as a single
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">map_3_sim_2_alone</span><span class="op">$</span><span class="va">edge.length</span>, <span class="va">grafted_crossed</span><span class="op">$</span><span class="va">map_3</span><span class="op">[[</span><span class="st">"map_3_sim_2"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">edge.length</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p>We can compare how much of the variation among grafted phylogenies is
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ------ Use the same seeds in every map ------ #</span></span>
+<span></span>
+<span><span class="va">grafted_same_seed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graft_missing_taxa.html">graft_missing_taxa</a></span><span class="op">(</span>phy <span class="op">=</span> <span class="va">toy_backbone</span>, missing_taxa_list <span class="op">=</span> <span class="va">taxa_colors</span>,</span>
+<span>                                        simmap <span class="op">=</span> <span class="va">toy_multiSimmap</span>, nb_simulations <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                                        same_seed_across_maps <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>By setting set <code>same_seed_across_maps = TRUE</code>, we can
+compare how much of the variation among grafted phylogenies is
 <strong>due to the maps</strong> or <strong>due to the
 simulations</strong>, with the grafting ages:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Variation among maps and within maps ------ #</span></span>
 <span></span>
 <span><span class="va">info_crossed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_grafting_info.html">extract_grafting_info</a></span><span class="op">(</span><span class="va">grafted_crossed</span>, missing_taxa_list <span class="op">=</span> <span class="va">taxa_colors</span>,</span>
@@ -523,13 +546,13 @@ simulations</strong>, with the grafting ages:</p>
 <span><span class="va">sd_between</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">info_crossed</span><span class="op">$</span><span class="va">graft_age</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">info_crossed</span><span class="op">$</span><span class="va">Taxon_name</span>, <span class="va">info_crossed</span><span class="op">$</span><span class="va">map</span><span class="op">)</span>, <span class="va">mean</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>SD_within_maps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sd_within</span>, <span class="fl">2</span><span class="op">)</span>, SD_between_maps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">sd_between</span>, <span class="fl">1</span>, <span class="va">sd</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         SD_within_maps SD_between_maps</span></span>
-<span><span class="co">#&gt; New_sp1           1.65            0.80</span></span>
-<span><span class="co">#&gt; New_sp2           4.22            0.70</span></span>
-<span><span class="co">#&gt; New_sp3           1.79            0.05</span></span>
-<span><span class="co">#&gt; New_sp4           0.46            0.17</span></span>
-<span><span class="co">#&gt; New_sp5           1.76            0.48</span></span>
-<span><span class="co">#&gt; New_sp6           0.51            0.00</span></span>
-<span><span class="co">#&gt; New_sp7           0.52            0.09</span></span></code></pre></div>
+<span><span class="co">#&gt; New_sp1           1.45            0.99</span></span>
+<span><span class="co">#&gt; New_sp2           2.19            1.46</span></span>
+<span><span class="co">#&gt; New_sp3           1.81            0.82</span></span>
+<span><span class="co">#&gt; New_sp4           2.42            1.40</span></span>
+<span><span class="co">#&gt; New_sp5           2.67            0.96</span></span>
+<span><span class="co">#&gt; New_sp6           0.42            0.24</span></span>
+<span><span class="co">#&gt; New_sp7           0.39            0.15</span></span></code></pre></div>
 <p><strong>How are these values computed?</strong> For each taxon, the
 50 grafting ages are arranged by map (10 maps) and by simulation (5
 simulations per map):</p>
@@ -555,7 +578,9 @@ the maps have the same mean age. This is the case for
 <code>New_sp6</code>. It is a particular case: <code>New_sp6</code> has
 a target clade made of a single tip and <strong>all colors
 allowed</strong>, so its constraints are <strong>the same in all the
-maps</strong>.</p>
+maps</strong>, and since we set
+<code>same_seed_across_maps = TRUE</code>, the stochastic draws were the
+same across all maps.</p>
 <div class="section level3">
 <h3 id="beware-of-the-inflation">Beware of the inflation<a class="anchor" aria-label="anchor" href="#beware-of-the-inflation"></a>
 </h3>
@@ -567,7 +592,7 @@ usage</strong>. 100 maps with 100 simulations each already make 10,000
 grafted phylogenies with eventually 10,000 associated simmaps (per
 trait). <strong>A warning is sent if the total number of grafted
 phylogenies is more than 1000</strong>:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Not run: more than 1000 grafted phylogenies ------ #</span></span>
 <span></span>
 <span><span class="co"># 10 maps x 101 simulations = 1010 phylogenies</span></span>
@@ -614,7 +639,7 @@ flattens the output into <strong>one <code>multiPhylo</code></strong>
 holding the <code>P * nb_simulations</code> grafted phylogenies, where
 each phylogeny is <strong>named after both its map and its
 simulation</strong>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Flatten the grafted phylogenies ------ #</span></span>
 <span></span>
 <span><span class="co"># We use the output of Section 3, where 5 simulations per map where produced</span></span>
@@ -643,12 +668,12 @@ simulation</strong>:</p>
 <span><span class="co">#&gt; 3 map_1_sim_3 map_1          3  312928385</span></span>
 <span><span class="co">#&gt; 4 map_1_sim_4 map_1          4  866248189</span></span>
 <span><span class="co">#&gt; 5 map_1_sim_5 map_1          5 1909893419</span></span>
-<span><span class="co">#&gt; 6 map_2_sim_1 map_2          1          1</span></span></code></pre></div>
+<span><span class="co">#&gt; 6 map_2_sim_1 map_2          1 1750168432</span></span></code></pre></div>
 <p>The flattened set can be used by any function that accepts a
 <code>multiPhylo</code>. For instance, we plot the <strong>lineages
 through time</strong> of the 50 grafted phylogenies, against the
 backbone phylogeny:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Use the multiPhylo: lineages through time ------ #</span></span>
 <span></span>
 <span><span class="co"># phytools::ltt() takes the flattened multiPhylo as such</span></span>
@@ -665,7 +690,7 @@ backbone phylogeny:</p>
 <p>The function <code><a href="../reference/flatten_grafted_phylogenies.html">flatten_grafted_phylogenies()</a></code> can also
 <strong>subset</strong> the phylogenies, and <strong>remove the updated
 simmaps</strong> to save memory when they are not needed:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Subset and remove the simmaps ------ #</span></span>
 <span></span>
 <span><span class="co"># Keep the first two simulations of two maps only, without the simmaps</span></span>
@@ -675,8 +700,8 @@ simmaps</strong> to save memory when they are not needed:</p>
 <span><span class="co">#&gt;          name   map simulation       seed</span></span>
 <span><span class="co">#&gt; 1 map_1_sim_1 map_1          1          1</span></span>
 <span><span class="co">#&gt; 2 map_1_sim_2 map_1          2 1140350788</span></span>
-<span><span class="co">#&gt; 3 map_3_sim_1 map_3          1          1</span></span>
-<span><span class="co">#&gt; 4 map_3_sim_2 map_3          2 1140350788</span></span>
+<span><span class="co">#&gt; 3 map_3_sim_1 map_3          1 1491924968</span></span>
+<span><span class="co">#&gt; 4 map_3_sim_2 map_3          2  405214129</span></span>
 <span></span>
 <span><span class="co"># Memory used with and without the simmaps (in Mb)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>with_simmaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html" class="external-link">object.size</a></span><span class="op">(</span><span class="va">flat_phylos</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -787,7 +812,7 @@ functions: we <strong>loop over the B backbones</strong> and graft on
 each of them. Each element of the loop is a complete grafting, so it can
 also use P maps and N simulations: the total number of grafted
 phylogenies is then <strong>B x P x N</strong>.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Alternative backbones ------ #</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">toy_backbone_taxonomic_table</span><span class="op">)</span> <span class="co"># Taxonomy of the tips (the same for all the backbones)</span></span>
@@ -821,7 +846,7 @@ example, the excluded subclade <code>Tribe_A2a</code> of the taxa
 defined by these two tips contains <code>t3</code>, which belongs to
 another tribe, and no longer contains <code>t16</code>, which belongs to
 <code>Tribe_A2a</code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ The same list in two topologies ------ #</span></span>
 <span></span>
 <span><span class="co"># Identify the tips of Tribe_A2a across the different backbone phylogenies</span></span>
@@ -850,7 +875,7 @@ the names of the taxonomic groups in each topology (see
 <code><a href="../articles/format_inputs.html">vignette("format_inputs")</a></code>). The function <strong>reports
 the groups that are not monophyletic</strong> in a backbone, which tells
 you that the constraints should be reconsidered for this backbone:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ One missing_taxa_list per backbone ------ #</span></span>
 <span></span>
 <span><span class="co"># Rebuild the missing_taxa_list based on the taxonomic table, across all backbone phylogenies</span></span>
@@ -887,7 +912,7 @@ in each backbone. If you want to avoid this
 <strong>pseudo-replication</strong>, you can simply set a different seed
 for each backbone run. Each run remains <strong>fully
 reproducible</strong> with its seed.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Graft on each backbone ------ #</span></span>
 <span></span>
 <span><span class="co"># Loop across all backbone, using each dedicated missing_taxa_list</span></span>
@@ -907,7 +932,7 @@ reproducible</strong> with its seed.</p>
 <p>With stochastic maps to constrain the grafting, loop over the
 backbones <strong>with their own <code>multiSimmap</code></strong> and
 respective missing taxa lists:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Not run: loop over backbones, with one multiSimmap per backbone ------ #</span></span>
 <span></span>
 <span><span class="va">grafted_backbones_maps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">backbones</span><span class="op">)</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">i</span><span class="op">)</span></span>
@@ -923,7 +948,7 @@ to apply the check functions over <strong>each of the backbone and the
 list that were used</strong>.</p>
 <p>Here, we apply <code><a href="../reference/extract_grafting_info.html">extract_grafting_info()</a></code> backbone by
 backbone, and the results are then pooled in a shared data.frame:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Compare the grafting among backbones ------ #</span></span>
 <span></span>
 <span><span class="va">info_backbones</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">backbones</span><span class="op">)</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">name</span><span class="op">)</span></span>
@@ -943,7 +968,7 @@ backbone, and the results are then pooled in a shared data.frame:</p>
 <span>          names <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="va">backbone_colors</span>, alpha.f <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span>, border <span class="op">=</span> <span class="va">backbone_colors</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p><img src="handle_uncertainty_files/figure-html/backbones_info-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5.1</span>, <span class="fl">4.1</span>, <span class="fl">4.1</span>, <span class="fl">2.1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Here, we see that the grafting age of <code>New_sp1</code> is much
 more sensitive to the tip swapping (Backbone 2) than the one of
@@ -964,7 +989,7 @@ of the backbone 3 are exactly the ages of the backbone 1 multiplied by
 <p>To use all the grafted phylogenies in a downstream analysis,
 <strong>flatten each backbone</strong> and pool them in a <strong>single
 <code>multiPhylo</code></strong>, with names that keep the backbone:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Pool the phylogenies of all the backbones ------ #</span></span>
 <span></span>
 <span><span class="co"># Flatten results of each backbone and name the resulting grafted phylogenies accordingly</span></span>
@@ -993,7 +1018,7 @@ phylogenies. For instance, as for the single backbone in <em>Section
 4</em>, we can plot the <strong>lineages through time</strong> of the
 three backbones, and of all the grafted phylogenies obtained on each of
 them :</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Lineages through time of the backbones and of the grafted phylogenies ------ #</span></span>
 <span></span>
 <span><span class="va">backbone_of_phylo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"_sim_[0-9]+$"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">all_phylos</span><span class="op">)</span><span class="op">)</span></span>

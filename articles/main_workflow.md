@@ -318,7 +318,7 @@ constraints <- check_grafting_constraints(phy_grafted = grafted_phylos,
 #>   - Target clade violated:          0
 #>   - Excluded subclade violated:     0
 #>   - Allowed states violated:        0
-#>   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.4e-10 of backbone depth (tolerance = 1e-06)
+#>   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.9e-10 of backbone depth (tolerance = 1e-06)
 #>   => All constraints respected
 #> === Missing clades (graft_missing_clades()) ===
 #> 100 phylogenies checked (10 map(s)), 2 missing clades each
@@ -328,7 +328,7 @@ constraints <- check_grafting_constraints(phy_grafted = grafted_phylos,
 #>   - Not forming one clade:            0
 #>   - Not sister to their sister clade: 0
 #>   - Allowed states violated:        0
-#>   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.4e-10 of backbone depth (tolerance = 1e-06)
+#>   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.9e-10 of backbone depth (tolerance = 1e-06)
 #>   => All constraints respected
 #> => Both types: all constraints respected
 ```
@@ -365,21 +365,21 @@ head(grafting_info$taxa[, c("map", "simulation", "Taxon_name", "parent_tips", "d
 aggregate(divergence_age ~ Taxon_name, data = grafting_info$taxa,
           FUN = function(x) round(c(mean = mean(x), median = median(x), min = min(x), max = max(x)), 1))
 #>   Taxon_name divergence_age.mean divergence_age.median divergence_age.min
-#> 1    New_sp1                 1.5                   0.4                0.0
-#> 2    New_sp2                 3.6                   3.3                0.1
-#> 3    New_sp3                 1.7                   1.3                0.0
-#> 4    New_sp4                 1.7                   0.9                0.1
-#> 5    New_sp5                 1.3                   0.7                0.1
-#> 6    New_sp6                 0.6                   0.5                0.1
-#> 7    New_sp7                 0.3                   0.3                0.0
+#> 1    New_sp1                 1.6                   0.8                0.0
+#> 2    New_sp2                 2.1                   1.1                0.0
+#> 3    New_sp3                 2.3                   1.5                0.0
+#> 4    New_sp4                 1.8                   0.7                0.0
+#> 5    New_sp5                 1.4                   0.9                0.0
+#> 6    New_sp6                 0.5                   0.4                0.0
+#> 7    New_sp7                 0.5                   0.3                0.0
 #>   divergence_age.max
-#> 1               16.8
-#> 2                7.9
-#> 3                4.3
-#> 4                6.4
-#> 5                6.1
+#> 1               19.5
+#> 2               14.1
+#> 3               18.0
+#> 4               34.0
+#> 5               10.2
 #> 6                1.5
-#> 7                1.1
+#> 7                1.5
 ```
 
 ## 9/ Plot a grafted phylogeny

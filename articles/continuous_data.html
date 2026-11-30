@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylograftR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Use a continuous trait as constraint</h1>
                         <h4 data-toc-skip class="author">Maël Doré</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-11-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/MaelDore/phylograftR/blob/master/vignettes/continuous_data.Rmd" class="external-link"><code>vignettes/continuous_data.Rmd</code></a></small>
       <div class="d-none name"><code>continuous_data.Rmd</code></div>
@@ -810,21 +810,21 @@ age</strong> (i.e., when the lineage branched from the backbone).</p>
 <span>           Graft_age_median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">info_multi</span><span class="op">$</span><span class="va">graft_age</span>, <span class="va">info_multi</span><span class="op">$</span><span class="va">Taxon_name</span>, <span class="va">median</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>           Graft_age_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">info_multi</span><span class="op">$</span><span class="va">graft_age</span>, <span class="va">info_multi</span><span class="op">$</span><span class="va">Taxon_name</span>, <span class="va">max</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         Allowed_state N_parent_branches Graft_age_min Graft_age_median</span></span>
-<span><span class="co">#&gt; New_sp1        medium                 2          0.46             1.97</span></span>
-<span><span class="co">#&gt; New_sp2          high                 7          1.46             3.43</span></span>
-<span><span class="co">#&gt; New_sp3        medium                 6          0.65             2.73</span></span>
-<span><span class="co">#&gt; New_sp4           low                 6          1.03             1.03</span></span>
-<span><span class="co">#&gt; New_sp5           low                 2          0.56             0.56</span></span>
-<span><span class="co">#&gt; New_sp6          high                 1          0.06             0.06</span></span>
-<span><span class="co">#&gt; New_sp7          high                 1          0.19             0.63</span></span>
+<span><span class="co">#&gt; New_sp1        medium                 1          0.05             0.75</span></span>
+<span><span class="co">#&gt; New_sp2          high                 5          0.21             2.93</span></span>
+<span><span class="co">#&gt; New_sp3        medium                 7          0.25             1.55</span></span>
+<span><span class="co">#&gt; New_sp4           low                 7          0.01             1.96</span></span>
+<span><span class="co">#&gt; New_sp5           low                 5          0.05             2.99</span></span>
+<span><span class="co">#&gt; New_sp6          high                 1          0.06             0.41</span></span>
+<span><span class="co">#&gt; New_sp7          high                 2          0.04             0.41</span></span>
 <span><span class="co">#&gt;         Graft_age_max</span></span>
-<span><span class="co">#&gt; New_sp1          4.80</span></span>
-<span><span class="co">#&gt; New_sp2         11.41</span></span>
-<span><span class="co">#&gt; New_sp3          3.45</span></span>
-<span><span class="co">#&gt; New_sp4          1.15</span></span>
-<span><span class="co">#&gt; New_sp5          0.89</span></span>
-<span><span class="co">#&gt; New_sp6          0.06</span></span>
-<span><span class="co">#&gt; New_sp7          0.63</span></span></code></pre></div>
+<span><span class="co">#&gt; New_sp1          3.45</span></span>
+<span><span class="co">#&gt; New_sp2          5.58</span></span>
+<span><span class="co">#&gt; New_sp3          7.63</span></span>
+<span><span class="co">#&gt; New_sp4         11.47</span></span>
+<span><span class="co">#&gt; New_sp5          8.79</span></span>
+<span><span class="co">#&gt; New_sp6          1.07</span></span>
+<span><span class="co">#&gt; New_sp7          1.12</span></span></code></pre></div>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ------ Distribution of the grafting ages across the maps ------ #</span></span>
 <span></span>
@@ -946,7 +946,7 @@ in both directions.</p>
 <span><span class="co"># Number of changes of state per map</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">simmaps_discrete</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">maps</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span><span class="co">#&gt;   235.0   244.5   257.5   255.9   268.2   277.0</span></span></code></pre></div>
+<span><span class="co">#&gt;   238.0   253.2   257.5   261.4   274.2   284.0</span></span></code></pre></div>
 <p>The maps have many more changes of state than the continuous
 stochastic maps (<em>Section 3</em>), as the <strong>transition rates
 estimated by the discrete model are high</strong> (between 0.7 and 0.92
@@ -1029,22 +1029,22 @@ of the reference value (i.e., <code>"low"</code> instead of
 <span>                                               <span class="fu">prob_opposite</span><span class="op">(</span><span class="va">node_probs_discrete</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                             Approach Mean_prob_reference_state</span></span>
 <span><span class="co">#&gt; 1 Cont. stochastic maps, discretized                      0.68</span></span>
-<span><span class="co">#&gt; 2    make.simmap on discretized tips                      0.45</span></span>
+<span><span class="co">#&gt; 2    make.simmap on discretized tips                      0.47</span></span>
 <span><span class="co">#&gt;   Mean_prob_two_states_away</span></span>
 <span><span class="co">#&gt; 1                      0.00</span></span>
-<span><span class="co">#&gt; 2                      0.11</span></span></code></pre></div>
+<span><span class="co">#&gt; 2                      0.12</span></span></code></pre></div>
 <p>The probability to reconstruct the reference state from the
 continuous stochastic maps is 0.68. It is not (and should not) be 1
 because they are random histories designed to account for the
 uncertainty around this estimate. Crucially, it is higher than for the
 maps built from the discrete tips, which reconstruct the reference state
-only with a probability of 0.45. This is not that far from randomness
+only with a probability of 0.47. This is not that far from randomness
 (0.33 for a three states reconstruction) and highlight the <strong>loss
 of information</strong> due to the discretization applied on tips rather
 than reconstructed ancestral values. In general, the maps built from the
 discretized tips <strong>assign to the nodes states that are less
 compatible with the continuous ancestral values</strong>, and sometimes
-the opposite state (in 11% of cases in our example).</p>
+the opposite state (in 12% of cases in our example).</p>
 <p>Conclusion: to use continuous traits as constraints for grafting with
 phylograftR, <strong>discretize the <code>contMap</code>(s) of the
 continuous trait, as in <em>Sections 1 to 3</em>, rather than the tip

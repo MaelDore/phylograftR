@@ -236,7 +236,7 @@ info_maps <- extract_grafting_info(grafted_maps, missing_taxa_list = taxa_colors
 # Number of different branches used for each taxon across the 10 maps
 tapply(info_maps$parent_node, info_maps$Taxon_name, function (x) length(unique(x)))
 #> New_sp1 New_sp2 New_sp3 New_sp4 New_sp5 New_sp6 New_sp7 
-#>       1       4       2       4       2       1       2
+#>       2       8       8       8       7       1       4
 ```
 
 The variability depends on the taxon: it is higher for the taxa whose
@@ -280,21 +280,21 @@ We illustrate it by allowing very few redraws:
 grafted_dropped <- graft_missing_taxa(phy = toy_backbone, missing_taxa_list = taxa_colors,
                                       simmap = toy_multiSimmap, max_age_redraws = 3,
                                       verbose = FALSE, seed = 1)
-#> Warning: Map 'map_7': none of the 1 simulation(s) could be obtained, the map is dropped from the output.
+#> Warning: Map 'map_2': none of the 1 simulation(s) could be obtained, the map is dropped from the output.
 #> Reasons:
 #>   - No usable divergence age was found for 1 taxa of the target clade defined by t26, t18 after 3 redraws of their divergence ages ('max_age_redraws').
 #> Time window of the divergence ages: from age 0 to age 50 (stem age of the target clade).
 #> Share of this window crossed by the available branches in the allowed states (current tree):
-#>   - New_sp1: 46.72% (allowed states: red, green)
+#>   - New_sp1: 50.03% (allowed states: red, green)
 #> No available branch crosses the ages drawn: the part of the time window where branches are available is too narrow or too far from the ages expected from the diversification model.
 #> Increase 'max_age_redraws', extend the allowed states, or use method = 'uniform'.
 
 # An output is produced, without the map(s) that failed
 names(grafted_dropped)
-#> [1] "map_1"  "map_2"  "map_3"  "map_4"  "map_5"  "map_6"  "map_8"  "map_9" 
+#> [1] "map_1"  "map_3"  "map_4"  "map_5"  "map_6"  "map_7"  "map_8"  "map_9" 
 #> [9] "map_10"
 attr(grafted_dropped, "failed_maps")$map
-#> [1] "map_7"
+#> [1] "map_2"
 ```
 
 With more maps or simulations, `force_simulations = TRUE` tries new
@@ -400,11 +400,27 @@ names(grafted_crossed$map_1)
 #> [1] "map_1_sim_1" "map_1_sim_2" "map_1_sim_3" "map_1_sim_4" "map_1_sim_5"
 ```
 
-The seeds of the simulations are the **same in each map** (the
-simulation 1 of each map uses `seed`, the simulation 2 of each map uses
-the second seed, etc.). Each phylogeny can be **reproduced alone** from
-its map (as a single `simmap`) and its seed, which is stored in the
-attribute `"seeds"` of the map:
+By default, **each map has its own series of seeds**
+(`same_seed_across_maps = FALSE`): the map 1 uses `seed` for its first
+simulation, and the other maps use seeds derived from `seed`, so that
+the stochastic draws of the grafted taxa and clades differ among maps
+even when `nb_simulations = 1`. The differences among grafted
+phylogenies then reflect **both the variation among maps and the
+stochasticity of the grafting**, without pseudo-replication. The seeds
+of a map do not change when you add maps or simulations to a later run.
+
+If you want the differences among grafted phylogenies to be due **only
+to the maps**, set `same_seed_across_maps = TRUE`: the simulation 1 of
+each map then uses `seed`, the simulation 2 of each map uses the second
+seed, etc. (the same random draws are applied to every map). This
+introduces **pseudo-replication**, but it can be meaningful to
+disentangle the effect of **grafting stochasticity** from the
+**uncertainty in attribute mapping** (i.e., due to the variation across
+stochastic maps).
+
+Each phylogeny can be **reproduced alone** from its map (as a single
+`simmap`) and its seed, which is stored in the attribute `"seeds"` of
+the map:
 
 ``` r
 
@@ -414,7 +430,7 @@ attribute `"seeds"` of the map:
 seed_map_3_sim_2 <- attr(grafted_crossed$map_3, "seeds")["map_3_sim_2"]
 seed_map_3_sim_2
 #> map_3_sim_2 
-#>  1140350788
+#>   405214129
 
 # Graft again with the map 3 alone (a single simmap) and this seed
 map_3_sim_2_alone <- graft_missing_taxa(phy = toy_backbone, missing_taxa_list = taxa_colors,
@@ -428,9 +444,18 @@ all.equal(map_3_sim_2_alone$edge.length, grafted_crossed$map_3[["map_3_sim_2"]]$
 #> [1] TRUE
 ```
 
-We can compare how much of the variation among grafted phylogenies is
-**due to the maps** or **due to the simulations**, with the grafting
-ages:
+``` r
+
+# ------ Use the same seeds in every map ------ #
+
+grafted_same_seed <- graft_missing_taxa(phy = toy_backbone, missing_taxa_list = taxa_colors,
+                                        simmap = toy_multiSimmap, nb_simulations = 3,
+                                        same_seed_across_maps = TRUE, verbose = FALSE, seed = 1)
+```
+
+By setting set `same_seed_across_maps = TRUE`, we can compare how much
+of the variation among grafted phylogenies is **due to the maps** or
+**due to the simulations**, with the grafting ages:
 
 ``` r
 
@@ -450,13 +475,13 @@ for (taxon in names(sd_within))
 sd_between <- tapply(info_crossed$graft_age, list(info_crossed$Taxon_name, info_crossed$map), mean)
 data.frame(SD_within_maps = round(sd_within, 2), SD_between_maps = round(apply(sd_between, 1, sd), 2))
 #>         SD_within_maps SD_between_maps
-#> New_sp1           1.65            0.80
-#> New_sp2           4.22            0.70
-#> New_sp3           1.79            0.05
-#> New_sp4           0.46            0.17
-#> New_sp5           1.76            0.48
-#> New_sp6           0.51            0.00
-#> New_sp7           0.52            0.09
+#> New_sp1           1.45            0.99
+#> New_sp2           2.19            1.46
+#> New_sp3           1.81            0.82
+#> New_sp4           2.42            1.40
+#> New_sp5           2.67            0.96
+#> New_sp6           0.42            0.24
+#> New_sp7           0.39            0.15
 ```
 
 **How are these values computed?** For each taxon, the 50 grafting ages
@@ -478,7 +503,9 @@ change the **branches** that can be used, not only the ages.
 A `SD_between_maps` of `0.00` means that all the maps have the same mean
 age. This is the case for `New_sp6`. It is a particular case: `New_sp6`
 has a target clade made of a single tip and **all colors allowed**, so
-its constraints are **the same in all the maps**.
+its constraints are **the same in all the maps**, and since we set
+`same_seed_across_maps = TRUE`, the stochastic draws were the same
+across all maps.
 
 ### Beware of the inflation
 
@@ -564,7 +591,7 @@ head(attr(flat_phylos, "phylogenies"))
 #> 3 map_1_sim_3 map_1          3  312928385
 #> 4 map_1_sim_4 map_1          4  866248189
 #> 5 map_1_sim_5 map_1          5 1909893419
-#> 6 map_2_sim_1 map_2          1          1
+#> 6 map_2_sim_1 map_2          1 1750168432
 ```
 
 The flattened set can be used by any function that accepts a
@@ -605,8 +632,8 @@ attr(subset_phylos, "phylogenies")
 #>          name   map simulation       seed
 #> 1 map_1_sim_1 map_1          1          1
 #> 2 map_1_sim_2 map_1          2 1140350788
-#> 3 map_3_sim_1 map_3          1          1
-#> 4 map_3_sim_2 map_3          2 1140350788
+#> 3 map_3_sim_1 map_3          1 1491924968
+#> 4 map_3_sim_2 map_3          2  405214129
 
 # Memory used with and without the simmaps (in Mb)
 round(c(with_simmaps = as.numeric(object.size(flat_phylos)),

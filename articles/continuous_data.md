@@ -755,21 +755,21 @@ data.frame(Allowed_state = unlist(taxon_states),
            Graft_age_median = round(tapply(info_multi$graft_age, info_multi$Taxon_name, median), 2),
            Graft_age_max = round(tapply(info_multi$graft_age, info_multi$Taxon_name, max), 2))
 #>         Allowed_state N_parent_branches Graft_age_min Graft_age_median
-#> New_sp1        medium                 2          0.46             1.97
-#> New_sp2          high                 7          1.46             3.43
-#> New_sp3        medium                 6          0.65             2.73
-#> New_sp4           low                 6          1.03             1.03
-#> New_sp5           low                 2          0.56             0.56
-#> New_sp6          high                 1          0.06             0.06
-#> New_sp7          high                 1          0.19             0.63
+#> New_sp1        medium                 1          0.05             0.75
+#> New_sp2          high                 5          0.21             2.93
+#> New_sp3        medium                 7          0.25             1.55
+#> New_sp4           low                 7          0.01             1.96
+#> New_sp5           low                 5          0.05             2.99
+#> New_sp6          high                 1          0.06             0.41
+#> New_sp7          high                 2          0.04             0.41
 #>         Graft_age_max
-#> New_sp1          4.80
-#> New_sp2         11.41
-#> New_sp3          3.45
-#> New_sp4          1.15
-#> New_sp5          0.89
-#> New_sp6          0.06
-#> New_sp7          0.63
+#> New_sp1          3.45
+#> New_sp2          5.58
+#> New_sp3          7.63
+#> New_sp4         11.47
+#> New_sp5          8.79
+#> New_sp6          1.07
+#> New_sp7          1.12
 ```
 
 ``` r
@@ -902,7 +902,7 @@ simmaps_discrete <- phytools::make.simmap(toy_backbone, tip_states, model = orde
 # Number of changes of state per map
 summary(sapply(simmaps_discrete, function(x) sum(lengths(x$maps) - 1)))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>   235.0   244.5   257.5   255.9   268.2   277.0
+#>   238.0   253.2   257.5   261.4   274.2   284.0
 ```
 
 The maps have many more changes of state than the continuous stochastic
@@ -1005,10 +1005,10 @@ data.frame(Approach = c("Cont. stochastic maps, discretized", "make.simmap on di
                                                prob_opposite(node_probs_discrete)), 2))
 #>                             Approach Mean_prob_reference_state
 #> 1 Cont. stochastic maps, discretized                      0.68
-#> 2    make.simmap on discretized tips                      0.45
+#> 2    make.simmap on discretized tips                      0.47
 #>   Mean_prob_two_states_away
 #> 1                      0.00
-#> 2                      0.11
+#> 2                      0.12
 ```
 
 The probability to reconstruct the reference state from the continuous
@@ -1016,12 +1016,12 @@ stochastic maps is 0.68. It is not (and should not) be 1 because they
 are random histories designed to account for the uncertainty around this
 estimate. Crucially, it is higher than for the maps built from the
 discrete tips, which reconstruct the reference state only with a
-probability of 0.45. This is not that far from randomness (0.33 for a
+probability of 0.47. This is not that far from randomness (0.33 for a
 three states reconstruction) and highlight the **loss of information**
 due to the discretization applied on tips rather than reconstructed
 ancestral values. In general, the maps built from the discretized tips
 **assign to the nodes states that are less compatible with the
-continuous ancestral values**, and sometimes the opposite state (in 11%
+continuous ancestral values**, and sometimes the opposite state (in 12%
 of cases in our example).
 
 Conclusion: to use continuous traits as constraints for grafting with

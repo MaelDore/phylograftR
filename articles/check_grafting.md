@@ -504,7 +504,7 @@ constraints_many <- check_grafting_constraints(phy_grafted = grafted_many, phy_b
 #>   - Target clade violated:          0
 #>   - Excluded subclade violated:     0
 #>   - Allowed states violated:        0
-#>   - Backbone: preserved in 20/20 phylogenies, branch lengths shifted by max 1.7e-10 of backbone depth (tolerance = 1e-06)
+#>   - Backbone: preserved in 20/20 phylogenies, branch lengths shifted by max 1.31e-10 of backbone depth (tolerance = 1e-06)
 #>   => All constraints respected
 
 # One table per map
@@ -607,11 +607,11 @@ dim(info_many)
 # Ex: Mean divergence age of each taxon, in each map (4 simulations per map)
 round(tapply(info_many$divergence_age, list(info_many$Taxon_name, info_many$map), mean), 2)
 #>             map_1 map_2 map_3 map_4 map_5
-#> Fam_blue1    1.95  0.74  0.57  0.45  0.63
-#> Fam_blue2    1.57  0.73  0.64  1.41  0.82
-#> Mistake_sp1  0.43  0.43  0.40  0.08  0.40
-#> Narrow_sp1   5.56  5.56  0.74  0.53  2.08
-#> Small_sp1    0.32  0.27  0.23  0.24  0.23
+#> Fam_blue1    1.95  0.27  1.76  2.25  0.54
+#> Fam_blue2    1.57  0.16  0.54  0.69  0.20
+#> Mistake_sp1  0.43  0.43  0.15  0.24  1.61
+#> Narrow_sp1   5.56  2.14  0.59  0.46  1.28
+#> Small_sp1    0.32  0.07  0.18  0.19  0.23
 ```
 
 The same function also works for **missing clades** (one row per clade,

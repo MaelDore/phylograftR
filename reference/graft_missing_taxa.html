@@ -19,7 +19,7 @@ The backbone is never modified: only new tips are added."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">phylograftR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,6 +111,7 @@ or drawn from a birth-death model fitted on the target clade (<code>method = "BD
 <span>  seed <span class="op">=</span> <span class="fl">1234</span>,</span>
 <span>  nb_simulations <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  force_simulations <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  same_seed_across_maps <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  save_temp <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  save_temp_every <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -298,6 +299,16 @@ See the section 'Multiple simulations' for the output, the seeds and the failure
 <dt id="arg-force-simulations">force_simulations<a class="anchor" aria-label="anchor" href="#arg-force-simulations"></a></dt>
 <dd><p>Logical. Whether to try new seeds until <code>nb_simulations</code> grafted phylogenies are obtained, up to <code>10 * nb_simulations</code> attempts
 (see 'Multiple simulations' in Details section). If <code>FALSE</code>, the simulations that fail are skipped. Default is <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-same-seed-across-maps">same_seed_across_maps<a class="anchor" aria-label="anchor" href="#arg-same-seed-across-maps"></a></dt>
+<dd><p>Logical. Only with a <code>"multiSimmap"</code> or list of <code>"multiSimmap"</code>s provided as <code>simmap</code>. Whether each stochastic map uses <strong>the same seeds</strong> (<code>TRUE</code>) or <strong>its own seeds</strong> (<code>FALSE</code>). Default is <code>FALSE</code>.
+With <code>FALSE</code>, the seeds of the maps are derived from <code>seed</code> (the first map uses <code>seed</code>, the other maps use the next seeds of the stream started by <code>seed</code>),
+and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting (positions and divergence times of the missing lineages) are then independent among the maps,
+even with <code>nb_simulations = 1</code>, so the differences among the grafted phylogenies reflect both the differences among the maps and the stochasticity of the grafting.
+With <code>TRUE</code>, the simulation <code>i</code> of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+but the grafted phylogenies are not independent replicates of the stochastic process. This introduces pseudo-replication, but it can be meaningful to disentangle the effect of grafting stochasticity from attribute mapping uncertainty.
+The seed of each phylogeny is recorded in its attribute <code>"seed"</code> in both cases.</p></dd>
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
@@ -557,6 +568,13 @@ This can lead to a quick inflation of computation time, thus a warning is sent i
 With <code>nb_simulations = 1</code>, each element is a grafted phylogeny. With several simulations, each element is a <code>"multiPhylo"</code> (see 'Multiple simulations')
 with phylogenies named <code>"&lt;map&gt;_sim_1"</code>, <code>"&lt;map&gt;_sim_2"</code>, ... and the attributes <code>"seeds"</code> and <code>"failed"</code> of the map.
 Each phylogeny can be reproduced alone with its map (as a single <code>simmap</code>) and its seed.</p>
+<p><strong>Seeds across maps</strong>: by default (<code>same_seed_across_maps = FALSE</code>), each map has its own seeds, derived from <code>seed</code> (the first map uses <code>seed</code>, and it sets deterministically the seeds of the other maps),
+so the random draws (positions and divergence times of the missing lineages) differ among maps. As a result, even with <code>nb_simulations = 1</code>, the differences among the grafted phylogenies reflect both
+the differences among the maps and the stochasticity of the grafting.
+With <code>same_seed_across_maps = TRUE</code>, the simulation <code>i</code> of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.
+This introduces pseudo-replication, as the grafted phylogenies are not independent replicates of the stochastic process, and lineages grafted in nested clades that do not differ across the stochastic maps will be grafted identically across maps.
+However, this option can be meaningful to disentangle the effect of grafting stochasticity from the uncertainty in attribute mapping (i.e., due to the variation across stochastic maps).
+The seed of each phylogeny is recorded in its attribute <code>"seed"</code> in both cases, and all grafted phylogenies are reproducible.</p>
 <p>A map for which no simulation could be obtained is dropped from the output with a warning, and listed in the attribute <code>"failed_maps"</code> of the list
 (data.frame with the columns <code>map</code> and <code>reason</code>). The function stops if no map gives any phylogeny.</p>
 <p>With <code>save_temp = TRUE</code>, each map and each simulation saves its own temporary file (see 'Temporary saves and resuming').</p>
@@ -881,7 +899,7 @@ use <code><a href="identify_grafted.html">identify_grafted()</a></code> to recom
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grafted_phys_maps</span><span class="op">$</span><span class="va">map_2</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="st">"map"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "map_2"</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grafted_phys_maps</span><span class="op">$</span><span class="va">map_2</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="st">"seed"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 165663361</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- Constraints from several traits at once --- #</span></span></span>

@@ -173,14 +173,14 @@ str(grafted_list, 2)
 #>   ..$ map_2_sim_1:List of 7
 #>   .. ..- attr(*, "class")= chr "phylo"
 #>   .. ..- attr(*, "order")= chr "cladewise"
-#>   .. ..- attr(*, "seed")= int 1234
+#>   .. ..- attr(*, "seed")= int 165663361
 #>   .. ..- attr(*, "map")= chr "map_2"
 #>   ..$ map_2_sim_2:List of 7
 #>   .. ..- attr(*, "class")= chr "phylo"
 #>   .. ..- attr(*, "order")= chr "cladewise"
-#>   .. ..- attr(*, "seed")= int 488349520
+#>   .. ..- attr(*, "seed")= int 1231432682
 #>   .. ..- attr(*, "map")= chr "map_2"
-#>   ..- attr(*, "seeds")= Named num [1:2] 1.23e+03 4.88e+08
+#>   ..- attr(*, "seeds")= Named num [1:2] 1.66e+08 1.23e+09
 #>   .. ..- attr(*, "names")= chr [1:2] "map_2_sim_1" "map_2_sim_2"
 #>   ..- attr(*, "failed")='data.frame':    0 obs. of  2 variables:
 #>  $ map_3:Class "multiPhylo"
@@ -188,14 +188,14 @@ str(grafted_list, 2)
 #>   ..$ map_3_sim_1:List of 7
 #>   .. ..- attr(*, "class")= chr "phylo"
 #>   .. ..- attr(*, "order")= chr "cladewise"
-#>   .. ..- attr(*, "seed")= int 1234
+#>   .. ..- attr(*, "seed")= int 157564454
 #>   .. ..- attr(*, "map")= chr "map_3"
 #>   ..$ map_3_sim_2:List of 7
 #>   .. ..- attr(*, "class")= chr "phylo"
 #>   .. ..- attr(*, "order")= chr "cladewise"
-#>   .. ..- attr(*, "seed")= int 488349520
+#>   .. ..- attr(*, "seed")= int 333546996
 #>   .. ..- attr(*, "map")= chr "map_3"
-#>   ..- attr(*, "seeds")= Named num [1:2] 1.23e+03 4.88e+08
+#>   ..- attr(*, "seeds")= Named num [1:2] 1.58e+08 3.34e+08
 #>   .. ..- attr(*, "names")= chr [1:2] "map_3_sim_1" "map_3_sim_2"
 #>   ..- attr(*, "failed")='data.frame':    0 obs. of  2 variables:
 #>  - attr(*, "failed_maps")='data.frame':  0 obs. of  2 variables:
@@ -211,13 +211,13 @@ names(grafted_phys)
 #> [6] "map_3_sim_2"
 # The map, simulation and seed of each phylogeny are stored as an attribute
 attr(grafted_phys, "phylogenies")
-#>          name   map simulation      seed
-#> 1 map_1_sim_1 map_1          1      1234
-#> 2 map_1_sim_2 map_1          2 488349520
-#> 3 map_2_sim_1 map_2          1      1234
-#> 4 map_2_sim_2 map_2          2 488349520
-#> 5 map_3_sim_1 map_3          1      1234
-#> 6 map_3_sim_2 map_3          2 488349520
+#>          name   map simulation       seed
+#> 1 map_1_sim_1 map_1          1       1234
+#> 2 map_1_sim_2 map_1          2  488349520
+#> 3 map_2_sim_1 map_2          1  165663361
+#> 4 map_2_sim_2 map_2          2 1231432682
+#> 5 map_3_sim_1 map_3          1  157564454
+#> 6 map_3_sim_2 map_3          2  333546996
 
 # --- Flatten the output, subset, and remove simmaps all-at-once --- #
 
@@ -225,9 +225,9 @@ attr(grafted_phys, "phylogenies")
 grafted_subset <- flatten_grafted_phylogenies(grafted_list, maps = c("map_1", "map_3"),
                                               simulations = 1, keep_simmap = FALSE)
 attr(grafted_subset, "phylogenies")
-#>          name   map simulation seed
-#> 1 map_1_sim_1 map_1          1 1234
-#> 2 map_3_sim_1 map_3          1 1234
+#>          name   map simulation      seed
+#> 1 map_1_sim_1 map_1          1      1234
+#> 2 map_3_sim_1 map_3          1 157564454
 
 # Use the set of phylogenies with functions that expect a multiPhylo,
 # e.g., to compute the tree heights.

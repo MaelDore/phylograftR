@@ -35,6 +35,7 @@ graft_missing_taxa(
   seed = 1234,
   nb_simulations = 1,
   force_simulations = FALSE,
+  same_seed_across_maps = FALSE,
   parallel = NULL,
   save_temp = FALSE,
   save_temp_every = NULL,
@@ -365,6 +366,27 @@ graft_missing_taxa(
   phylogenies are obtained, up to `10 * nb_simulations` attempts (see
   'Multiple simulations' in Details section). If `FALSE`, the
   simulations that fail are skipped. Default is `FALSE`.
+
+- same_seed_across_maps:
+
+  Logical. Only with a `"multiSimmap"` or list of `"multiSimmap"`s
+  provided as `simmap`. Whether each stochastic map uses **the same
+  seeds** (`TRUE`) or **its own seeds** (`FALSE`). Default is `FALSE`.
+  With `FALSE`, the seeds of the maps are derived from `seed` (the first
+  map uses `seed`, the other maps use the next seeds of the stream
+  started by `seed`), and the seeds of the simulations of each map are
+  derived from the seed of the map: the random draws of the grafting
+  (positions and divergence times of the missing lineages) are then
+  independent among the maps, even with `nb_simulations = 1`, so the
+  differences among the grafted phylogenies reflect both the differences
+  among the maps and the stochasticity of the grafting. With `TRUE`, the
+  simulation `i` of each map uses the same seed, so the differences
+  among the grafted phylogenies of a same simulation come from the maps
+  only (paired comparison of the maps), but the grafted phylogenies are
+  not independent replicates of the stochastic process. This introduces
+  pseudo-replication, but it can be meaningful to disentangle the effect
+  of grafting stochasticity from attribute mapping uncertainty. The seed
+  of each phylogeny is recorded in its attribute `"seed"` in both cases.
 
 - parallel:
 
@@ -834,6 +856,25 @@ grafted phylogeny. With several simulations, each element is a
 `"failed"` of the map. Each phylogeny can be reproduced alone with its
 map (as a single `simmap`) and its seed.
 
+**Seeds across maps**: by default (`same_seed_across_maps = FALSE`),
+each map has its own seeds, derived from `seed` (the first map uses
+`seed`, and it sets deterministically the seeds of the other maps), so
+the random draws (positions and divergence times of the missing
+lineages) differ among maps. As a result, even with
+`nb_simulations = 1`, the differences among the grafted phylogenies
+reflect both the differences among the maps and the stochasticity of the
+grafting. With `same_seed_across_maps = TRUE`, the simulation `i` of
+every map uses the same seed, so the phylogenies of a same simulation
+differ only through the maps. This introduces pseudo-replication, as the
+grafted phylogenies are not independent replicates of the stochastic
+process, and lineages grafted in nested clades that do not differ across
+the stochastic maps will be grafted identically across maps. However,
+this option can be meaningful to disentangle the effect of grafting
+stochasticity from the uncertainty in attribute mapping (i.e., due to
+the variation across stochastic maps). The seed of each phylogeny is
+recorded in its attribute `"seed"` in both cases, and all grafted
+phylogenies are reproducible.
+
 A map for which no simulation could be obtained is dropped from the
 output with a warning, and listed in the attribute `"failed_maps"` of
 the list (data.frame with the columns `map` and `reason`). The function
@@ -1271,7 +1312,7 @@ names(grafted_phys_maps$map_2)
 attr(grafted_phys_maps$map_2[[1]], "map")
 #> [1] "map_2"
 attr(grafted_phys_maps$map_2[[1]], "seed")
-#> [1] 1234
+#> [1] 165663361
 
 
 # --- Constraints from several traits at once --- #

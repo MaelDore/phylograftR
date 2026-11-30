@@ -42,6 +42,7 @@ graft_missing_taxa_and_clades(
   seed = 1234,
   nb_simulations = 1,
   force_simulations = FALSE,
+  same_seed_across_maps = FALSE,
   parallel = NULL,
   save_temp = FALSE,
   save_temp_every = NULL,
@@ -200,6 +201,23 @@ graft_missing_taxa_and_clades(
   attempt is made again with a new seed (both steps are redone). Default
   is `FALSE`.
 
+- same_seed_across_maps:
+
+  Logical. Only with a `"multiSimmap"`. Whether each map uses **the same
+  seeds** (`TRUE`) or **its own seeds** (`FALSE`). Default is `FALSE`.
+  With `FALSE`, the seeds of the maps are derived from `seed` (the first
+  map uses `seed`, the other maps use the next seeds of the stream
+  started by `seed`), and the seeds of the simulations of each map are
+  derived from the seed of the map: the random draws of the grafting are
+  then independent among the maps, even with `nb_simulations = 1`. With
+  `TRUE`, the simulation `i` of each map uses the same seed, so the
+  differences among the grafted phylogenies of a same simulation come
+  from the maps only (paired comparison of the maps), but the grafted
+  phylogenies are not independent replicates of the stochastic process.
+  See
+  [`graft_missing_taxa()`](https://maeldore.github.io/phylograftR/reference/graft_missing_taxa.md).
+  The seed of each phylogeny is in its attribute `"seed"` in both cases.
+
 - parallel:
 
   Logical or `NULL`. Whether to run the simulations in parallel, with
@@ -356,6 +374,13 @@ map for both steps**: the updated map of the first step constrains the
 second step. Maps of several traits are paired as in the individual
 functions.
 
+**Seeds across maps**: by default (`same_seed_across_maps = FALSE`),
+each map has its own seeds, derived from `seed` (the first map uses
+`seed`): the random draws differ among maps. With
+`same_seed_across_maps = TRUE`, the simulation `i` of every map uses the
+same seed, so the phylogenies of a same simulation differ only through
+the maps.
+
 ### Temporary saves and resuming
 
 With `save_temp = TRUE`, each step of each phylogeny has its own
@@ -495,8 +520,8 @@ extract_BD_model_summary(grafted_phy_richness)[, c("step", "b", "d", "rho")]
 #>     step         b         d       rho
 #> 1   taxa 0.4232011 0.3643189 0.5666667
 #> 2   taxa 1.2056495 1.1935930 0.5600000
-#> 3   taxa 0.9835117 0.9736766 0.5200000
-#> 4 clades 1.1469268 1.1354575 0.6000000
+#> 3   taxa 0.9835116 0.9736765 0.5200000
+#> 4 clades 1.1469268 1.1354576 0.6000000
 #> 5 clades 0.2777746 0.2301469 1.0000000
 
 # --- Use several stochastic maps as constraints --- #

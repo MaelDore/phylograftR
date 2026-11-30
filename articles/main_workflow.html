@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phylograftR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Main workflow: from data to grafted phylogenies</h1>
                         <h4 data-toc-skip class="author">Maël Doré</h4>
             
-            <h4 data-toc-skip class="date">2026-11-27</h4>
+            <h4 data-toc-skip class="date">2026-11-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/MaelDore/phylograftR/blob/master/vignettes/main_workflow.Rmd" class="external-link"><code>vignettes/main_workflow.Rmd</code></a></small>
       <div class="d-none name"><code>main_workflow.Rmd</code></div>
@@ -411,7 +411,7 @@ states, and the preservation of the backbone.</p>
 <span><span class="co">#&gt;   - Target clade violated:          0</span></span>
 <span><span class="co">#&gt;   - Excluded subclade violated:     0</span></span>
 <span><span class="co">#&gt;   - Allowed states violated:        0</span></span>
-<span><span class="co">#&gt;   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.4e-10 of backbone depth (tolerance = 1e-06)</span></span>
+<span><span class="co">#&gt;   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.9e-10 of backbone depth (tolerance = 1e-06)</span></span>
 <span><span class="co">#&gt;   =&gt; All constraints respected</span></span>
 <span><span class="co">#&gt; === Missing clades (graft_missing_clades()) ===</span></span>
 <span><span class="co">#&gt; 100 phylogenies checked (10 map(s)), 2 missing clades each</span></span>
@@ -421,7 +421,7 @@ states, and the preservation of the backbone.</p>
 <span><span class="co">#&gt;   - Not forming one clade:            0</span></span>
 <span><span class="co">#&gt;   - Not sister to their sister clade: 0</span></span>
 <span><span class="co">#&gt;   - Allowed states violated:        0</span></span>
-<span><span class="co">#&gt;   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.4e-10 of backbone depth (tolerance = 1e-06)</span></span>
+<span><span class="co">#&gt;   - Backbone: preserved in 100/100 phylogenies, branch lengths shifted by max 1.9e-10 of backbone depth (tolerance = 1e-06)</span></span>
 <span><span class="co">#&gt;   =&gt; All constraints respected</span></span>
 <span><span class="co">#&gt; =&gt; Both types: all constraints respected</span></span></code></pre></div>
 </div>
@@ -456,21 +456,21 @@ graft age, divergence age, state of the lineage.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">divergence_age</span> <span class="op">~</span> <span class="va">Taxon_name</span>, data <span class="op">=</span> <span class="va">grafting_info</span><span class="op">$</span><span class="va">taxa</span>,</span>
 <span>          FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   Taxon_name divergence_age.mean divergence_age.median divergence_age.min</span></span>
-<span><span class="co">#&gt; 1    New_sp1                 1.5                   0.4                0.0</span></span>
-<span><span class="co">#&gt; 2    New_sp2                 3.6                   3.3                0.1</span></span>
-<span><span class="co">#&gt; 3    New_sp3                 1.7                   1.3                0.0</span></span>
-<span><span class="co">#&gt; 4    New_sp4                 1.7                   0.9                0.1</span></span>
-<span><span class="co">#&gt; 5    New_sp5                 1.3                   0.7                0.1</span></span>
-<span><span class="co">#&gt; 6    New_sp6                 0.6                   0.5                0.1</span></span>
-<span><span class="co">#&gt; 7    New_sp7                 0.3                   0.3                0.0</span></span>
+<span><span class="co">#&gt; 1    New_sp1                 1.6                   0.8                0.0</span></span>
+<span><span class="co">#&gt; 2    New_sp2                 2.1                   1.1                0.0</span></span>
+<span><span class="co">#&gt; 3    New_sp3                 2.3                   1.5                0.0</span></span>
+<span><span class="co">#&gt; 4    New_sp4                 1.8                   0.7                0.0</span></span>
+<span><span class="co">#&gt; 5    New_sp5                 1.4                   0.9                0.0</span></span>
+<span><span class="co">#&gt; 6    New_sp6                 0.5                   0.4                0.0</span></span>
+<span><span class="co">#&gt; 7    New_sp7                 0.5                   0.3                0.0</span></span>
 <span><span class="co">#&gt;   divergence_age.max</span></span>
-<span><span class="co">#&gt; 1               16.8</span></span>
-<span><span class="co">#&gt; 2                7.9</span></span>
-<span><span class="co">#&gt; 3                4.3</span></span>
-<span><span class="co">#&gt; 4                6.4</span></span>
-<span><span class="co">#&gt; 5                6.1</span></span>
+<span><span class="co">#&gt; 1               19.5</span></span>
+<span><span class="co">#&gt; 2               14.1</span></span>
+<span><span class="co">#&gt; 3               18.0</span></span>
+<span><span class="co">#&gt; 4               34.0</span></span>
+<span><span class="co">#&gt; 5               10.2</span></span>
 <span><span class="co">#&gt; 6                1.5</span></span>
-<span><span class="co">#&gt; 7                1.1</span></span></code></pre></div>
+<span><span class="co">#&gt; 7                1.5</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="plot-a-grafted-phylogeny">9/ Plot a grafted phylogeny<a class="anchor" aria-label="anchor" href="#plot-a-grafted-phylogeny"></a>
