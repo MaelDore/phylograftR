@@ -24,6 +24,7 @@ graft_missing_taxa_and_clades(
   seed = 1234,
   nb_simulations = 1,
   force_simulations = FALSE,
+  same_seed_across_maps = FALSE,
   parallel = NULL,
   save_temp = FALSE,
   save_temp_every = NULL,
@@ -92,6 +93,12 @@ The seed of each phylogeny is recorded (see 'Multiple simulations'). Set to \cod
 
 \item{force_simulations}{Logical. Whether to try new seeds until \code{nb_simulations} complete grafted phylogenies are obtained, up to \code{10 * nb_simulations} attempts.
 A failure at \strong{any} step skips the simulation, and the attempt is made again with a new seed (both steps are redone). Default is \code{FALSE}.}
+
+\item{same_seed_across_maps}{Logical. Only with a \code{"multiSimmap"}. Whether each map uses \strong{the same seeds} (\code{TRUE}) or \strong{its own seeds} (\code{FALSE}). Default is \code{FALSE}.
+With \code{FALSE}, the seeds of the maps are derived from \code{seed} (the first map uses \code{seed}, the other maps use the next seeds of the stream started by \code{seed}),
+and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting are then independent among the maps, even with \code{nb_simulations = 1}.
+With \code{TRUE}, the simulation \code{i} of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+but the grafted phylogenies are not independent replicates of the stochastic process. See \code{\link[=graft_missing_taxa]{graft_missing_taxa()}}. The seed of each phylogeny is in its attribute \code{"seed"} in both cases.}
 
 \item{parallel}{Logical or \code{NULL}. Whether to run the simulations in parallel, with the packages \code{future} and \code{future.apply} (\strong{they must be installed separately from phylograftR}).
 Each task is one simulation (\strong{both steps} of one map and one simulation). See \code{\link[=graft_missing_taxa]{graft_missing_taxa()}} for the details. Default is \code{NULL}.}
@@ -189,6 +196,9 @@ Any other error (invalid inputs, no branch available for a taxon, ...) stops the
 With a \code{"multiSimmap"}, every map is used for \code{nb_simulations} simulations, and the output is a list with one element per map, as in \code{\link[=graft_missing_taxa]{graft_missing_taxa()}}
 (with the attribute \code{"failed_maps"}). \strong{Each simulation uses the same map for both steps}: the updated map of the first step constrains the second step.
 Maps of several traits are paired as in the individual functions.
+
+\strong{Seeds across maps}: by default (\code{same_seed_across_maps = FALSE}), each map has its own seeds, derived from \code{seed} (the first map uses \code{seed}): the random draws differ among maps.
+With \code{same_seed_across_maps = TRUE}, the simulation \code{i} of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.
 }
 
 \subsection{Temporary saves and resuming}{

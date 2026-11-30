@@ -23,6 +23,7 @@ graft_missing_taxa(
   seed = 1234,
   nb_simulations = 1,
   force_simulations = FALSE,
+  same_seed_across_maps = FALSE,
   parallel = NULL,
   save_temp = FALSE,
   save_temp_every = NULL,
@@ -187,6 +188,14 @@ See the section 'Multiple simulations' for the output, the seeds and the failure
 
 \item{force_simulations}{Logical. Whether to try new seeds until \code{nb_simulations} grafted phylogenies are obtained, up to \code{10 * nb_simulations} attempts
 (see 'Multiple simulations' in Details section). If \code{FALSE}, the simulations that fail are skipped. Default is \code{FALSE}.}
+
+\item{same_seed_across_maps}{Logical. Only with a \code{"multiSimmap"} or list of \code{"multiSimmap"}s provided as \code{simmap}. Whether each stochastic map uses \strong{the same seeds} (\code{TRUE}) or \strong{its own seeds} (\code{FALSE}). Default is \code{FALSE}.
+With \code{FALSE}, the seeds of the maps are derived from \code{seed} (the first map uses \code{seed}, the other maps use the next seeds of the stream started by \code{seed}),
+and the seeds of the simulations of each map are derived from the seed of the map: the random draws of the grafting (positions and divergence times of the missing lineages) are then independent among the maps,
+even with \code{nb_simulations = 1}, so the differences among the grafted phylogenies reflect both the differences among the maps and the stochasticity of the grafting.
+With \code{TRUE}, the simulation \code{i} of each map uses the same seed, so the differences among the grafted phylogenies of a same simulation come from the maps only (paired comparison of the maps),
+but the grafted phylogenies are not independent replicates of the stochastic process. This introduces pseudo-replication, but it can be meaningful to disentangle the effect of grafting stochasticity from attribute mapping uncertainty.
+The seed of each phylogeny is recorded in its attribute \code{"seed"} in both cases.}
 
 \item{parallel}{Logical or \code{NULL}. Whether to run the simulations in parallel, with the packages \code{future} and \code{future.apply} (\strong{they must be installed separately from phylograftR}).
 Default is \code{NULL}: the simulations are run in parallel if the user set a \code{future} plan with several workers beforehand (e.g., \code{future::plan(future::multisession, workers = 4)}), and sequentially otherwise.
@@ -457,6 +466,14 @@ The output is a list with one element per stochastic map, named after the maps (
 With \code{nb_simulations = 1}, each element is a grafted phylogeny. With several simulations, each element is a \code{"multiPhylo"} (see 'Multiple simulations')
 with phylogenies named \code{"<map>_sim_1"}, \code{"<map>_sim_2"}, ... and the attributes \code{"seeds"} and \code{"failed"} of the map.
 Each phylogeny can be reproduced alone with its map (as a single \code{simmap}) and its seed.
+
+\strong{Seeds across maps}: by default (\code{same_seed_across_maps = FALSE}), each map has its own seeds, derived from \code{seed} (the first map uses \code{seed}, and it sets deterministically the seeds of the other maps),
+so the random draws (positions and divergence times of the missing lineages) differ among maps. As a result, even with \code{nb_simulations = 1}, the differences among the grafted phylogenies reflect both
+the differences among the maps and the stochasticity of the grafting.
+With \code{same_seed_across_maps = TRUE}, the simulation \code{i} of every map uses the same seed, so the phylogenies of a same simulation differ only through the maps.
+This introduces pseudo-replication, as the grafted phylogenies are not independent replicates of the stochastic process, and lineages grafted in nested clades that do not differ across the stochastic maps will be grafted identically across maps.
+However, this option can be meaningful to disentangle the effect of grafting stochasticity from the uncertainty in attribute mapping (i.e., due to the variation across stochastic maps).
+The seed of each phylogeny is recorded in its attribute \code{"seed"} in both cases, and all grafted phylogenies are reproducible.
 
 A map for which no simulation could be obtained is dropped from the output with a warning, and listed in the attribute \code{"failed_maps"} of the list
 (data.frame with the columns \code{map} and \code{reason}). The function stops if no map gives any phylogeny.
