@@ -198,6 +198,28 @@ check_parallel <- function (parallel)
 }
 
 
+#' @title Print a progress line, live from the workers of a parallel run
+#'
+#' @description `cat()`, except in the tasks of a parallel run (the option `phylograftR.live_progress` is set by `run_attempts()`): the line is then signalled as an `immediateCondition`,
+#'   which `future` relays to the main session as soon as possible, and not only when all the tasks of the worker are done. Backends that cannot relay immediately still relay it at the end.
+#'
+#' @param ... Text, as in `cat()`.
+#'
+#' @noRd
+#'
+#' @return `NULL`, invisibly.
+#'
+
+cat_progress <- function (...)
+{
+  if (isTRUE(getOption("phylograftR.live_progress")))
+  {
+    message(structure(class = c("immediateCondition", "message", "condition"), list(message = paste0(..., collapse = ""), call = NULL)))
+  } else { cat(...) }
+  invisible(NULL)
+}
+
+
 #' @title Check the argument `same_seed_across_maps`
 #'
 #' @param same_seed_across_maps Argument to check: `TRUE` or `FALSE`.
@@ -300,7 +322,7 @@ resolve_parallel <- function (parallel, n_tasks)
 apply_tasks <- function (tasks, FUN, use_future, seeded)
 {
   if (!use_future || length(tasks) < 2) { return(lapply(tasks, FUN)) }
-  future.apply::future_lapply(tasks, FUN, future.seed = if (seeded) FALSE else TRUE, future.globals = FALSE, future.packages = "phylograftR")
+  future.apply::future_lapply(tasks, FUN, future.seed = if (seeded) FALSE else TRUE, future.globals = FALSE, future.packages = "phylograftR", future.scheduling = Inf)
 }
 
 
@@ -313,7 +335,7 @@ apply_tasks <- function (tasks, FUN, use_future, seeded)
 #'
 #'   A task catches the failures specific to a simulation (error of class `"phylograftR_simulation_error"`, returned as a value), and gathers the warnings of the simulation if `collect` is `TRUE`
 #'   (returned as a character vector, to be sent once by `summarise_simulations()`). The errors and the warnings that are not gathered carry the name of the map (see `with_map_context()`).
-#'   In parallel, the output and the messages printed by the simulations are relayed by `future` when the tasks are collected, and each task prints one line when it is done.
+#'   In parallel, the progress lines are relayed live by `future` (see `cat_progress()`), the other messages and the output when the tasks are collected, and each task prints one line when it is done.
 #'
 #' @param simulate_attempt Function with 3 arguments: `k` (index of the map), `sim_seed` and `sim_index`. Returns one grafted phylogeny.
 #' @param n_maps Integer. Number of maps.
@@ -335,7 +357,7 @@ run_attempts <- function (simulate_attempt, n_maps, map_names, nb_simulations, f
   use_future <- resolve_parallel(parallel, n_tasks = n_maps * nb_simulations)
   if (use_future && verbose)
   {
-    cat(paste0(Sys.time(), " - Running ", n_maps * nb_simulations, " simulation(s) in parallel on ", future::nbrOfWorkers(), " worker(s) (plan: ", setdiff(class(future::plan()), c("FutureStrategy", "tweaked"))[1], ")\n"))
+    cat_progress(paste0(Sys.time(), " - Running ", n_maps * nb_simulations, " simulation(s) in parallel on ", future::nbrOfWorkers(), " worker(s) (plan: ", setdiff(class(future::plan()), c("FutureStrategy", "tweaked"))[1], ")\n"))
   }
 
   run_task <- function (task)
@@ -344,7 +366,8 @@ run_attempts <- function (simulate_attempt, n_maps, map_names, nb_simulations, f
     attempt <- task$attempt
     map_name <- if (is.null(map_names)) NULL else map_names[k]
     sim_seed <- if (is.null(seeds)) NULL else if (is.list(seeds)) seeds[[k]][attempt] else seeds[attempt]
-    if (verbose && !use_future && !is.null(map_name) && attempt == 1) { cat(paste0(Sys.time(), " - Map ", map_name, " (", k, "/", n_maps, ")\n")) }
+    if (use_future) { old_options <- options(phylograftR.live_progress = TRUE); on.exit(options(old_options), add = TRUE) } # Live progress lines from the workers
+    if (verbose && !use_future && !is.null(map_name) && attempt == 1) { cat_progress(paste0(Sys.time(), " - Map ", map_name, " (", k, "/", n_maps, ")\n")) }
 
     warnings_sent <- character(0)
     collect_warnings <- function (w) { warnings_sent <<- c(warnings_sent, conditionMessage(w)); invokeRestart("muffleWarning") }
@@ -356,7 +379,7 @@ run_attempts <- function (simulate_attempt, n_maps, map_names, nb_simulations, f
 
     if (verbose && use_future)
     {
-      cat(paste0(Sys.time(), " - Simulation ", task$id, "/", task$total, " done (", if (!is.null(map_name)) paste0("map ", map_name, ", "), "simulation n\u00b0", attempt, ")\n"))
+      cat_progress(paste0(Sys.time(), " - Simulation ", task$id, "/", task$total, " done (", if (!is.null(map_name)) paste0("map ", map_name, ", "), "simulation n\u00b0", attempt, ")\n"))
     }
     list(out = out, warnings = warnings_sent, seed = sim_seed)
   }

@@ -447,8 +447,8 @@
 #' All the `P * nb_simulations` simulations (with `P` stochastic maps per trait) are run as one set of tasks, so the workers are used evenly.
 #'
 #' The output is exactly the same as without parallelization.
-#' The messages, warnings and printed output of the simulations are relayed to the session when the tasks are collected (so they appear after the simulations, not live),
-#' and with `verbose = TRUE` one line is printed when each simulation is done.
+#' With `verbose = TRUE`, the progress lines of the simulations are relayed **live** to the console (as messages, so they may be displayed in red in some consoles), with one extra line to inform when each simulation is done.
+#' Warnings and other printed output of the simulations are relayed to the session when the tasks are collected (so they appear after the simulations, not live).
 #'
 #' Setting up the workers and sending the data to them has a time cost, so **parallelization only pays off with large backbone phylogenies, or many simulations or maps**.
 #' As a rule of thumb, use parallel computation when the sequential run would last more than a minute or so, i.e., for large backbone phylogenies (500 tips or more) and several grafted phylogenies
@@ -1145,10 +1145,10 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
         # A complete phylogeny is reused as it is
         if (!is.null(resumed) && identical(resumed$status, "complete"))
         {
-          if (verbose) cat(paste0(Sys.time(), sim_label, " - Complete phylogeny found in the temporary file: reused\n"))
+          if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Complete phylogeny found in the temporary file: reused\n"))
           return(resumed$phy)
         }
-        if (verbose && is.null(resumed)) cat(paste0(Sys.time(), sim_label, " - No temporary file found: grafting from scratch\n"))
+        if (verbose && is.null(resumed)) cat_progress(paste0(Sys.time(), sim_label, " - No temporary file found: grafting from scratch\n"))
       }
     }
 
@@ -1175,7 +1175,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
       groups_uniform <- group_and_order_clades(phy, missing_taxa_list$Target_clade, include_target_clade_stem = missing_taxa_list$include_target_clade_stem)
       missing_taxa_list <- lapply(X = missing_taxa_list, FUN = function (x) { x[groups_uniform$taxa_order] })
 
-      if (verbose) cat(paste0(Sys.time(), sim_label, " - Start grafting process\n"))
+      if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Start grafting process\n"))
 
       # Resume: restart from the phylogeny, the states and the random number generator saved with the last progress (the taxa already grafted are skipped)
       first_taxon <- 1
@@ -1185,7 +1185,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
         tracker <- resumed$state$tracker
         set_rng_state(resumed$state$rng)
         first_taxon <- resumed$state$progress$done + 1
-        if (verbose) cat(paste0(Sys.time(), sim_label, " - Resuming from the temporary file: ", first_taxon - 1, "/", n_missing, " taxa already grafted\n"))
+        if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Resuming from the temporary file: ", first_taxon - 1, "/", n_missing, " taxa already grafted\n"))
       }
 
       for (i in seq_len(n_missing)[seq_len(n_missing) >= first_taxon])
@@ -1269,7 +1269,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
         # Print progress if requested
         if (verbose && (i %% 100 == 0))
         {
-          cat(paste0(Sys.time(), sim_label, " - Missing taxa grafted n\u00b0", i, "/", n_missing, "\n"))
+          cat_progress(paste0(Sys.time(), sim_label, " - Missing taxa grafted n\u00b0", i, "/", n_missing, "\n"))
         }
       }
     }
@@ -1277,7 +1277,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
     ## ---- For "BD_clades" strategy: Loop per target clade, nested ones first ---- ##
     if (method == "BD_clades")
     {
-      if (verbose) cat(paste0(Sys.time(), sim_label, " - Start identification and ordering of target clades\n"))
+      if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Start identification and ordering of target clades\n"))
 
       # Identify groups of taxa (target clade, availability of its stem and, with a simmap, allowed states) and order them by clade size
       # Since nested clades are always smaller than their higher parents, this is equivalent to order by nesting scheme
@@ -1290,7 +1290,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
       # and reused for its other groups (same clade, so same rates and sampling fraction)
       BD_cache <- list()
 
-      if (verbose) cat(paste0(Sys.time(), sim_label, " - Start grafting process per clades\n"))
+      if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Start grafting process per clades\n"))
 
       # Initiate number of taxa and clades grafted
       nb_taxa_grafted <- 0
@@ -1305,7 +1305,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
         nb_taxa_grafted <- resumed$state$counters$nb_taxa_grafted
         nb_clades_grafted <- resumed$state$counters$nb_clades_grafted
         set_rng_state(resumed$state$rng)
-        if (verbose) cat(paste0(Sys.time(), sim_label, " - Resuming from the temporary file: ", nb_clades_grafted, "/", n_groups, " groups of taxa already grafted\n"))
+        if (verbose) cat_progress(paste0(Sys.time(), sim_label, " - Resuming from the temporary file: ", nb_clades_grafted, "/", n_groups, " groups of taxa already grafted\n"))
       }
 
       # Loop per ordered clades
@@ -1497,7 +1497,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
         # Print progress if requested
         if (verbose && (nb_clades_grafted %% 10 == 0))
         {
-          cat(paste0(Sys.time(), sim_label, " - Missing taxa grafted within clades n\u00b0", nb_clades_grafted, "/", n_groups,
+          cat_progress(paste0(Sys.time(), sim_label, " - Missing taxa grafted within clades n\u00b0", nb_clades_grafted, "/", n_groups,
                      " - Taxa n\u00b0", nb_taxa_grafted, "/", n_missing, "\n"))
         }
       }
@@ -1507,7 +1507,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
     is_ultrametric <- ape::is.ultrametric(phy, tol = ultrametric_tol)
     if (!is_ultrametric)
     {
-      if (verbose) { cat(paste0(Sys.time(), sim_label, " - Ensure the ultrametricity of the final tree\n") )}
+      if (verbose) { cat_progress(paste0(Sys.time(), sim_label, " - Ensure the ultrametricity of the final tree\n") )}
       # Force ultrametry to avoid issue with bad rounding, but only of the grafted tips, to keep the backbone intact
       phy <- enforce_ultrametry_new_tips(phy = phy, tip_labels = missing_taxa_list$Taxon_name, root_age = root_age)
     }
@@ -1545,7 +1545,7 @@ graft_missing_taxa <- function (phy, # Backbone phylogeny
   {
     removed_files <- remove_temp_files(temp_file_path = temp_file_path, map_names = simmap_input$names, map_tags = map_tags,
                                        nb_simulations = nb_simulations, force_simulations = force_simulations)
-    if (verbose && length(removed_files) > 0) { cat(paste0(Sys.time(), " - ", length(removed_files), " temporary file(s) deleted\n")) }
+    if (verbose && length(removed_files) > 0) { cat_progress(paste0(Sys.time(), " - ", length(removed_files), " temporary file(s) deleted\n")) }
   }
 
   # Return output

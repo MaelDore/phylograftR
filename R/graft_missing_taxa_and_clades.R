@@ -418,7 +418,7 @@ graft_missing_taxa_and_clades <- function (phy, # Backbone phylogeny
     for (i in 1:2)
     {
       step <- grafting_order[i]
-      if (verbose_sim) { cat(paste0(Sys.time(), sim_label, " - Step ", i, "/2: grafting ", step_labels[[step]], "\n")) }
+      if (verbose_sim) { cat_progress(paste0(Sys.time(), sim_label, " - Step ", i, "/2: grafting ", step_labels[[step]], "\n")) }
       path_step <- if (save_temp) temp_file_path_simulation(temp_file_path = step_temp_path(step), index = sim_index, multiple = nb_simulations > 1, map_name = map_name,
                                                             map_tag = if (is.null(map_name)) NULL else map_tags[[map_name]]) else NULL
       phy_step <- tryCatch(
@@ -454,7 +454,7 @@ graft_missing_taxa_and_clades <- function (phy, # Backbone phylogeny
       remove_temp_files(temp_file_path = step_temp_path(step), map_names = simmap_input$names, map_tags = map_tags,
                         nb_simulations = nb_simulations, force_simulations = force_simulations)
     }))
-    if (verbose && length(removed_files) > 0) { cat(paste0(Sys.time(), " - ", length(removed_files), " temporary file(s) deleted\n")) }
+    if (verbose && length(removed_files) > 0) { cat_progress(paste0(Sys.time(), " - ", length(removed_files), " temporary file(s) deleted\n")) }
   }
 
   return(phy_all_sims)

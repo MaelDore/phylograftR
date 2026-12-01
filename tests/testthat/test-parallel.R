@@ -163,9 +163,12 @@ test_that("with verbose = TRUE, the main session prints the number of workers an
 {
   skip_if_no_workers()
   with_workers({
-    out <- capture.output(run_simulations(fake_sim(), 3, FALSE, seed = 7, verbose = TRUE, parallel = TRUE))
+    # The line of the workers are signalled live as messages ('immediateCondition'), the line of the main session is printed
+    lines <- character(0)
+    out <- capture.output(withCallingHandlers(run_simulations(fake_sim(), 3, FALSE, seed = 7, verbose = TRUE, parallel = TRUE),
+                                              message = function (m) { lines <<- c(lines, conditionMessage(m)); invokeRestart("muffleMessage") }))
     expect_match(out[1], "Running 3 simulation\\(s\\) in parallel on 2 worker\\(s\\) \\(plan: multisession\\)")
-    expect_equal(sum(grepl("Simulation [0-9]/3 done", out)), 3)
+    expect_equal(sum(grepl("Simulation [0-9]/3 done", c(out, lines))), 3)
     expect_silent(run_simulations(fake_sim(), 3, FALSE, seed = 7, verbose = FALSE, parallel = TRUE))
   })
 })
@@ -181,7 +184,7 @@ test_that("run_maps() runs the maps x simulations as one set of tasks, with the 
     if (map_name == "c") { stop_simulation_failure("no usable age for the map ", map_name) }
     set_local_seed(sim_seed); phy <- ape::rtree(5); phy$info <- c(tracker = tracker, index = sim_index); phy
   }
-  run <- function (parallel, nb = 4, force = FALSE) suppressWarnings(run_maps(sim, prepared, c("a", "b", "c"), TRUE, nb, force, seed = 4, parallel = parallel))
+  run <- function (parallel, nb = 4, force = FALSE) suppressWarnings(run_maps(sim, prepared, c("a", "b", "c"), TRUE, nb, force, seed = 4, same_seed_across_maps = TRUE, parallel = parallel))
   for (settings in list(list(nb = 4, force = FALSE), list(nb = 2, force = TRUE), list(nb = 1, force = FALSE)))
   {
     sequential <- run(FALSE, settings$nb, settings$force)
@@ -192,7 +195,7 @@ test_that("run_maps() runs the maps x simulations as one set of tasks, with the 
   }
   # The warning of a dropped map and the prefix of the map in the messages are kept
   messages <- character(0)
-  with_workers(withCallingHandlers(run_maps(sim, prepared, c("a", "b", "c"), TRUE, 2, FALSE, seed = 4, parallel = TRUE),
+  with_workers(withCallingHandlers(run_maps(sim, prepared, c("a", "b", "c"), TRUE, 2, FALSE, seed = 4, same_seed_across_maps = TRUE, parallel = TRUE),
                                    warning = function (w) { messages <<- c(messages, conditionMessage(w)); invokeRestart("muffleWarning") }))
   expect_true(any(grepl("^Map 'c': none of the 2 simulation", messages)))
   expect_true(any(grepl("^Map 'b': Only 1 of the 2 simulations", messages)))
