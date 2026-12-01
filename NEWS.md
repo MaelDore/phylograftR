@@ -4,6 +4,8 @@
 * New argument `same_seed_across_maps` in `graft_missing_taxa()`, `graft_missing_clades()` and `graft_missing_taxa_and_clades()`. 
   - By default (`FALSE`), each map of a `multiSimmap` uses its own seeds, so that grafted taxa and clades also differ among maps when `nb_simulations = 1`. 
   - Use `TRUE` to apply the same seeds to every map, so differences only stem from the maps for a given simulation. The first map always uses `seed`.
+* Parallel runs now schedule one task per map and simulation, handed to the workers as they become free, instead of one block of consecutive maps per worker. This balances the load better.
+  - With `verbose = TRUE`, the progress lines of the workers are relayed live to the console (as messages), instead of all at once when a worker has finished its block of maps. Warnings are still relayed at the end.
 
 # phylograftR 1.0.0
 
