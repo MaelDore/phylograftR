@@ -97,7 +97,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Run grafting in parallel</h1>
                         <h4 data-toc-skip class="author">Maël Doré</h4>
             
-            <h4 data-toc-skip class="date">2026-11-30</h4>
+            <h4 data-toc-skip class="date">2026-12-01</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/MaelDore/phylograftR/blob/master/vignettes/parallel_grafting.Rmd" class="external-link"><code>vignettes/parallel_grafting.Rmd</code></a></small>
       <div class="d-none name"><code>parallel_grafting.Rmd</code></div>
@@ -239,11 +239,13 @@ parallelization, whatever the number of workers.</p>
 10 <code>multiPhylo</code> named <code>map_1</code>, <code>map_2</code>,
 …). Everything you learn in <code><a href="../articles/handle_uncertainty.html">vignette("handle_uncertainty")</a></code>
 applies.</p>
-<p>The only difference: <strong>messages and warnings</strong> raised in
-the workers are <strong>relayed to your session once the tasks are
-collected</strong>, so they appear after the run, not live. With
-<code>verbose = TRUE</code>, one line is printed when each simulation is
-done.</p>
+<p>The only difference: with <code>verbose = TRUE</code>, the
+<strong>progress lines</strong> of the workers are <strong>relayed
+live</strong> to your console (as messages, displayed in red in some
+consoles), with one extra line to inform when each simulation is done.
+The <strong>warnings</strong> raised in the workers are <strong>relayed
+to your session once the tasks are collected</strong>, so they appear
+after the run, not live.</p>
 </div>
 </div>
 <div class="section level2">

@@ -74,6 +74,9 @@
 <ul><li>By default (<code>FALSE</code>), each map of a <code>multiSimmap</code> uses its own seeds, so that grafted taxa and clades also differ among maps when <code>nb_simulations = 1</code>.</li>
 <li>Use <code>TRUE</code> to apply the same seeds to every map, so differences only stem from the maps for a given simulation. The first map always uses <code>seed</code>.</li>
 </ul></li>
+<li>Parallel runs now schedule one task per map and simulation, handed to the workers as they become free, instead of one block of consecutive maps per worker. This balances the load better.
+<ul><li>With <code>verbose = TRUE</code>, the progress lines of the workers are relayed live to the console (as messages), instead of all at once when a worker has finished its block of maps. Warnings are still relayed at the end.</li>
+</ul></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="phylograftr-100">phylograftR 1.0.0<a class="anchor" aria-label="anchor" href="#phylograftr-100"></a></h2>

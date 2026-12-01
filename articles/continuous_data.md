@@ -902,7 +902,7 @@ simmaps_discrete <- phytools::make.simmap(toy_backbone, tip_states, model = orde
 # Number of changes of state per map
 summary(sapply(simmaps_discrete, function(x) sum(lengths(x$maps) - 1)))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>   238.0   253.2   257.5   261.4   274.2   284.0
+#>   235.0   244.5   257.5   255.9   268.2   277.0
 ```
 
 The maps have many more changes of state than the continuous stochastic
@@ -1005,10 +1005,10 @@ data.frame(Approach = c("Cont. stochastic maps, discretized", "make.simmap on di
                                                prob_opposite(node_probs_discrete)), 2))
 #>                             Approach Mean_prob_reference_state
 #> 1 Cont. stochastic maps, discretized                      0.68
-#> 2    make.simmap on discretized tips                      0.47
+#> 2    make.simmap on discretized tips                      0.45
 #>   Mean_prob_two_states_away
 #> 1                      0.00
-#> 2                      0.12
+#> 2                      0.11
 ```
 
 The probability to reconstruct the reference state from the continuous
@@ -1016,12 +1016,12 @@ stochastic maps is 0.68. It is not (and should not) be 1 because they
 are random histories designed to account for the uncertainty around this
 estimate. Crucially, it is higher than for the maps built from the
 discrete tips, which reconstruct the reference state only with a
-probability of 0.47. This is not that far from randomness (0.33 for a
+probability of 0.45. This is not that far from randomness (0.33 for a
 three states reconstruction) and highlight the **loss of information**
 due to the discretization applied on tips rather than reconstructed
 ancestral values. In general, the maps built from the discretized tips
 **assign to the nodes states that are less compatible with the
-continuous ancestral values**, and sometimes the opposite state (in 12%
+continuous ancestral values**, and sometimes the opposite state (in 11%
 of cases in our example).
 
 Conclusion: to use continuous traits as constraints for grafting with

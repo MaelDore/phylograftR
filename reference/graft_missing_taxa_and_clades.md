@@ -520,8 +520,8 @@ extract_BD_model_summary(grafted_phy_richness)[, c("step", "b", "d", "rho")]
 #>     step         b         d       rho
 #> 1   taxa 0.4232011 0.3643189 0.5666667
 #> 2   taxa 1.2056495 1.1935930 0.5600000
-#> 3   taxa 0.9835116 0.9736765 0.5200000
-#> 4 clades 1.1469268 1.1354576 0.6000000
+#> 3   taxa 0.9835117 0.9736766 0.5200000
+#> 4 clades 1.1469268 1.1354575 0.6000000
 #> 5 clades 0.2777746 0.2301469 1.0000000
 
 # --- Use several stochastic maps as constraints --- #

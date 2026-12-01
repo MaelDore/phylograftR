@@ -504,7 +504,7 @@ constraints_many <- check_grafting_constraints(phy_grafted = grafted_many, phy_b
 #>   - Target clade violated:          0
 #>   - Excluded subclade violated:     0
 #>   - Allowed states violated:        0
-#>   - Backbone: preserved in 20/20 phylogenies, branch lengths shifted by max 1.31e-10 of backbone depth (tolerance = 1e-06)
+#>   - Backbone: preserved in 20/20 phylogenies, branch lengths shifted by max 1.69e-10 of backbone depth (tolerance = 1e-06)
 #>   => All constraints respected
 
 # One table per map

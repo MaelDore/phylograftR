@@ -144,10 +144,12 @@ The format and names of the outputs are the same too (here: a list of 10
 [`vignette("handle_uncertainty")`](https://maeldore.github.io/phylograftR/articles/handle_uncertainty.md)
 applies.
 
-The only difference: **messages and warnings** raised in the workers are
-**relayed to your session once the tasks are collected**, so they appear
-after the run, not live. With `verbose = TRUE`, one line is printed when
-each simulation is done.
+The only difference: with `verbose = TRUE`, the **progress lines** of
+the workers are **relayed live** to your console (as messages, displayed
+in red in some consoles), with one extra line to inform when each
+simulation is done. The **warnings** raised in the workers are **relayed
+to your session once the tasks are collected**, so they appear after the
+run, not live.
 
 ## 3/ Benchmark: design and machine
 
