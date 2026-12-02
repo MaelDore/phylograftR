@@ -523,8 +523,8 @@ and reset it afterwards with \code{future::plan(future::sequential)}. With the d
 All the \code{P * nb_simulations} simulations (with \code{P} stochastic maps per trait) are run as one set of tasks, so the workers are used evenly.
 
 The output is exactly the same as without parallelization.
-The messages, warnings and printed output of the simulations are relayed to the session when the tasks are collected (so they appear after the simulations, not live),
-and with \code{verbose = TRUE} one line is printed when each simulation is done.
+With \code{verbose = TRUE}, the progress lines of the simulations are relayed \strong{live} to the console (as messages, so they may be displayed in red in some consoles), with one extra line to inform when each simulation is done.
+Warnings and other printed output of the simulations are relayed to the session when the tasks are collected (so they appear after the simulations, not live).
 
 Setting up the workers and sending the data to them has a time cost, so \strong{parallelization only pays off with large backbone phylogenies, or many simulations or maps}.
 As a rule of thumb, use parallel computation when the sequential run would last more than a minute or so, i.e., for large backbone phylogenies (500 tips or more) and several grafted phylogenies

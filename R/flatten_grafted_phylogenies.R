@@ -55,6 +55,7 @@
 #' @seealso Other functions from phylograftR:
 #'  * [`phylograftR::graft_missing_taxa()`][graft_missing_taxa] to graft taxa based on target clades and excluded subclades using the list.
 #'  * [`phylograftR::graft_missing_clades()`][graft_missing_clades] to graft groups of missing taxa as sister clades using the list.
+#'  * [`phylograftR::flatten_grafted_simmaps()`][flatten_grafted_simmaps] to extract the updated simmaps of the grafted phylogenies into a single list.
 #'
 #' @export
 #'

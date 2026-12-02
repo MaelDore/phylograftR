@@ -112,6 +112,7 @@ Other functions from phylograftR:
 \itemize{
 \item \code{\link[=graft_missing_taxa]{phylograftR::graft_missing_taxa()}} to graft taxa based on target clades and excluded subclades using the list.
 \item \code{\link[=graft_missing_clades]{phylograftR::graft_missing_clades()}} to graft groups of missing taxa as sister clades using the list.
+\item \code{\link[=flatten_grafted_simmaps]{phylograftR::flatten_grafted_simmaps()}} to extract the updated simmaps of the grafted phylogenies into a single list.
 }
 }
 \author{

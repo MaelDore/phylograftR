@@ -99,6 +99,7 @@ reference:
   contents:
   - identify_grafted
   - flatten_grafted_phylogenies
+  - flatten_grafted_simmaps
   - plot_grafted
 - title: Datasets
   desc: |

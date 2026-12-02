@@ -29,7 +29,7 @@ This tutorial presents the **full workflow** to graft missing lineages on a time
 4. **Check** that the grafting is feasible (`check_grafting_plan()`).
 5. **Graft** both types of missing lineages in one run, on several stochastic maps with several simulations each (`graft_missing_taxa_and_clades()`).
 6. **Check** the grafted phylogenies (`check_grafting_constraints()`), and **extract** grafting information (`extract_grafting_info()`).
-7. **Plot** a grafted phylogeny (`plot_grafted()`), **flatten** the outputs (`flatten_grafted_phylogenies()`), and use them in a **downstream analysis**.
+7. **Plot** a grafted phylogeny (`plot_grafted()`), **flatten** the outputs (`flatten_grafted_phylogenies()`, `flatten_grafted_simmaps()`), and use them in a **downstream analysis**.
 
 All the examples use the **toy datasets** shipped with the package.
 The inputs are only briefly presented here: see `vignette("format_inputs")` for all the different ways to build and adjust them, and `vignette("prepare_stochastic_maps")` for the handling of stochastic maps.
@@ -281,6 +281,22 @@ lines(ltt_backbone$times, ltt_backbone$ltt, lwd = 2, type = "s")
 ```
 
 The grafted phylogenies reach 40 lineages instead of 30, mostly through recent divergences, and the **spread of the blue lines** shows the uncertainty carried by the stochastic maps and the simulations: analyses run on the **whole set** propagate it, instead of relying on a single grafted phylogeny.
+
+If you need the **updated stochastic maps** of the grafted phylogenies, `flatten_grafted_simmaps()` extracts them as a **flat list of simmaps**, named as the phylogenies of the flattened set.
+The grafted phylogenies differ in topology and branch lengths, so the list is not a `multiSimmap`: the simmaps are analyzed **one by one**. For instance, we compute the **time spent in each state** in each grafted phylogeny:
+
+```{r flatten_simmaps}
+# ------ Step 14: Extract the updated simmaps of the grafted phylogenies ------ #
+
+# One updated simmap per grafted phylogeny
+grafted_simmaps <- flatten_grafted_simmaps(grafted_phylos)
+length(grafted_simmaps)
+identical(names(grafted_simmaps), names(flat_phylos))
+
+# Total branch length in each state in the first grafted phylogenies
+time_per_state <- t(sapply(grafted_simmaps, function (x) colSums(x$mapped.edge)))
+head(round(time_per_state, 1))
+```
 
 ## Next steps
 
