@@ -115,6 +115,10 @@ Other functions from phylograftR:
 - [`phylograftR::graft_missing_clades()`](https://maeldore.github.io/phylograftR/reference/graft_missing_clades.md)
   to graft groups of missing taxa as sister clades using the list.
 
+- [`phylograftR::flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)
+  to extract the updated simmaps of the grafted phylogenies into a
+  single list.
+
 ## Author
 
 Maël Doré

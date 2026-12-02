@@ -90,6 +90,9 @@ them.
   : Identify the grafted tips and branches of a phylogeny
 - [`flatten_grafted_phylogenies()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_phylogenies.md)
   : Flatten grafted phylogenies into a single set of phylogenies
+- [`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)
+  : Flatten the updated simmaps of grafted phylogenies into a single
+  list
 - [`plot_grafted()`](https://maeldore.github.io/phylograftR/reference/plot_grafted.md)
   : Plot a grafted phylogeny with the grafted taxa highlighted
 

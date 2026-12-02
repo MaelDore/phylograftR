@@ -800,11 +800,13 @@ one, `parallel = FALSE` ignores it. All the `P * nb_simulations`
 simulations (with `P` stochastic maps per trait) are run as one set of
 tasks, so the workers are used evenly.
 
-The output is exactly the same as without parallelization. The messages,
-warnings and printed output of the simulations are relayed to the
-session when the tasks are collected (so they appear after the
-simulations, not live), and with `verbose = TRUE` one line is printed
-when each simulation is done.
+The output is exactly the same as without parallelization. With
+`verbose = TRUE`, the progress lines of the simulations are relayed
+**live** to the console (as messages, so they may be displayed in red in
+some consoles), with one extra line to inform when each simulation is
+done. Warnings and other printed output of the simulations are relayed
+to the session when the tasks are collected (so they appear after the
+simulations, not live).
 
 Setting up the workers and sending the data to them has a time cost, so
 **parallelization only pays off with large backbone phylogenies, or many

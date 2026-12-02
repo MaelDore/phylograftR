@@ -77,6 +77,9 @@
 <li>Parallel runs now schedule one task per map and simulation, handed to the workers as they become free, instead of one block of consecutive maps per worker. This balances the load better.
 <ul><li>With <code>verbose = TRUE</code>, the progress lines of the workers are relayed live to the console (as messages), instead of all at once when a worker has finished its block of maps. Warnings are still relayed at the end.</li>
 </ul></li>
+<li>New function <code><a href="../reference/flatten_grafted_simmaps.html">flatten_grafted_simmaps()</a></code> to extract the updated simmaps (<code>$simmap</code>) of the grafted phylogenies into a single flat list, named and ordered by map, then by simulation.
+<ul><li>As in <code>flatten_grated_phylogenies()</code>, you can use <code>maps</code>, <code>simulations</code> and <code>trait</code> to select a subset.</li>
+</ul></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="phylograftr-100">phylograftR 1.0.0<a class="anchor" aria-label="anchor" href="#phylograftr-100"></a></h2>

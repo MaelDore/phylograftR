@@ -19,7 +19,10 @@ Here, we cover:
     sources of uncertainty mentioned above.
 4.  How to **flatten** the outputs with
     [`flatten_grafted_phylogenies()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_phylogenies.md)
-    to use them in downstream analyses.
+    and
+    [`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)
+    to use the grafted phylogenies and updated simmaps in downstream
+    analyses.
 5.  Summary the **format and the naming system of the outputs**.
 6.  **Loop over several backbones** to account for the uncertainty in
     the backbone phylogeny (topology + divergence dating).
@@ -547,6 +550,8 @@ Some ways to keep the size of the problem manageable:
 
 ## 4/ Flatten the outputs for downstream analyses
 
+### Extract grafted phylogenies
+
 If you use P maps with N simulations, you will produce
 `P * nb_simulations` grafted phylogenies stored as a list of P
 `multiPhylo` objects holding the N simulations based on each map. All
@@ -643,6 +648,75 @@ round(c(with_simmaps = as.numeric(object.size(flat_phylos)),
 #>            2.41            0.68
 ```
 
+### Extract updated simmaps
+
+The updated stochastic maps (`$simmap`) of the grafted phylogenies can
+also be extracted on their own with
+[`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md).
+It returns a **flat list of simmaps**, named and ordered as the
+phylogenies of the flattened `multiPhylo` (by map, then by simulation),
+and accepts the same `maps` and `simulations` arguments to subset them:
+
+``` r
+
+# ------ Flatten the updated simmaps ------ #
+
+# Extract the 50 updated simmaps of the grafted phylogenies of Section 3
+simmaps_crossed <- flatten_grafted_simmaps(grafted_crossed)
+class(simmaps_crossed)
+#> [1] "list"
+length(simmaps_crossed)
+#> [1] 50
+head(names(simmaps_crossed))
+#> [1] "map_1_sim_1" "map_1_sim_2" "map_1_sim_3" "map_1_sim_4" "map_1_sim_5"
+#> [6] "map_2_sim_1"
+
+# The names are the ones of the flattened phylogenies
+identical(names(simmaps_crossed), names(flat_phylos))
+#> [1] TRUE
+
+# Keep the first two simulations of two maps only
+names(flatten_grafted_simmaps(grafted_crossed, maps = c("map_1", "map_3"), simulations = 1:2))
+#> [1] "map_1_sim_1" "map_1_sim_2" "map_3_sim_1" "map_3_sim_2"
+```
+
+**Beware: the list is not a `multiSimmap`.** The grafted phylogenies
+differ among maps and simulations (the missing taxa are not grafted at
+the same positions and ages), so each simmap is a map of the states
+along the branches of **its own phylogeny**, and the simmaps **do not
+share the same toplogies and branch lengths**.
+
+Conversely, a `multiSimmap` is a set of stochastic maps of a **single**
+phylogeny, and functions that require it (e.g.,
+[`phytools::densityMap()`](https://rdrr.io/pkg/phytools/man/densityMap.html))
+cannot be used on the list obtained from
+[`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md).
+Instead, the simmaps are summarized **one by one**. For instance, we
+compute below the total time (i.e., branch length) spent in each state
+in each of the 50 grafted phylogenies:
+
+``` r
+
+# ------ Use the simmaps: time spent in each state ------ #
+
+# Total branch length in each state in each grafted phylogeny
+time_per_state <- t(sapply(simmaps_crossed, function (x) colSums(x$mapped.edge)))
+head(round(time_per_state, 1))
+#>              blue green   red
+#> map_1_sim_1  53.4  93.5 102.0
+#> map_1_sim_2  53.5  90.7 101.6
+#> map_1_sim_3  53.8 105.1  99.6
+#> map_1_sim_4  55.2  93.1 102.6
+#> map_1_sim_5  53.5  92.7 114.3
+#> map_2_sim_1 112.9  62.5  69.5
+```
+
+With the maps of **several traits**, the output is a list with **one
+element per trait**, named after the traits, each being a list of
+simmaps as above. Use the argument `trait` (names or positions, one or
+several) to extract the simmaps of some of the traits only; the default
+`trait = NULL` extracts all of them.
+
 ## 5/ Summary of the output formats
 
 The format of the output of
@@ -661,12 +735,16 @@ phylogenies.
 | a `multiSimmap`, or a list of `multiSimmap`s (one per trait) with P maps each | `1` | a list of P `phylo` | `map_1`, …, `map_P` (or the names of the maps) |
 | a `multiSimmap`, or a list of `multiSimmap`s (one per trait) with P maps each | `N > 1` | a list of P `multiPhylo` of N phylogenies | list: `map_k`; phylogenies in the element `map_k`: `map_k_sim_1`, …, `map_k_sim_N` |
 | any of the above, after [`flatten_grafted_phylogenies()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_phylogenies.md) | any | a single `multiPhylo` of all the phylogenies | as above (`map_k_sim_j`, `map_k`, or `sim_j`) |
+| any of the above with `return_simmap = TRUE`, after [`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md) | any | a single list of the updated simmaps of all the phylogenies (not a `multiSimmap`). With the maps of several traits: a list with one element per trait, each a list of simmaps | the names of the phylogenies, as above (`map_k_sim_j`, `map_k`, or `sim_j`); with several traits, the names of the traits at the first level |
 
 Whatever the format, **each grafted phylogeny has the same elements**:
 `$grafted_tips` and `$grafted_edges` (what was grafted) and `$simmap`
 (the updated map, or a list of maps with one per trait, if a `simmap`
-was provided). The attributes `"seeds"`, `"failed"` and `"failed_maps"`
-document the reproducibility and the failures.
+was provided).
+[`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)
+extracts the updated maps of all the phylogenies into a single list (one
+per trait with several traits). The attributes `"seeds"`, `"failed"` and
+`"failed_maps"` document the reproducibility and the failures.
 
 ## 6/ Several backbones: uncertainty in the backbone phylogeny
 

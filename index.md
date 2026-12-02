@@ -510,6 +510,23 @@ par(mfrow = c(1, 1))
 
 ![](reference/figures/README-quick-plot-multi_eval-1.png)
 
+``` r
+
+## Extract the updated simmaps
+
+# The updated simmaps of the grafted phylogenies can be extracted as a flat list,
+# named after the grafted phylogenies, and summarized one by one.
+# For instance, you can use them to summarize the total time spent in each state in each grafted phylogeny:
+
+grafted_simmaps <- flatten_grafted_simmaps(grafted_phys)
+time_per_state <- t(sapply(grafted_simmaps, function (x) colSums(x$mapped.edge)))
+head(round(time_per_state, 1), 3)
+#>       blue green  red
+#> sim_1 85.9  87.1 93.5
+#> sim_2 83.7  88.5 91.4
+#> sim_3 88.6  83.6 94.4
+```
+
 ## 👨‍🎓 Advanced uses / tutorials
 
 Tutorials are available to explore **all usages** of phylograftR.

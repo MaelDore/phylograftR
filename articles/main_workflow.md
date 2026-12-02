@@ -22,7 +22,8 @@ phylogenies**, following good practices to **account for uncertainty**:
 7.  **Plot** a grafted phylogeny
     ([`plot_grafted()`](https://maeldore.github.io/phylograftR/reference/plot_grafted.md)),
     **flatten** the outputs
-    ([`flatten_grafted_phylogenies()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_phylogenies.md)),
+    ([`flatten_grafted_phylogenies()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_phylogenies.md),
+    [`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)),
     and use them in a **downstream analysis**.
 
 All the examples use the **toy datasets** shipped with the package. The
@@ -478,6 +479,37 @@ recent divergences, and the **spread of the blue lines** shows the
 uncertainty carried by the stochastic maps and the simulations: analyses
 run on the **whole set** propagate it, instead of relying on a single
 grafted phylogeny.
+
+If you need the **updated stochastic maps** of the grafted phylogenies,
+[`flatten_grafted_simmaps()`](https://maeldore.github.io/phylograftR/reference/flatten_grafted_simmaps.md)
+extracts them as a **flat list of simmaps**, named as the phylogenies of
+the flattened set. The grafted phylogenies differ in topology and branch
+lengths, so the list is not a `multiSimmap`: the simmaps are analyzed
+**one by one**. For instance, we compute the **time spent in each
+state** in each grafted phylogeny:
+
+``` r
+
+# ------ Step 14: Extract the updated simmaps of the grafted phylogenies ------ #
+
+# One updated simmap per grafted phylogeny
+grafted_simmaps <- flatten_grafted_simmaps(grafted_phylos)
+length(grafted_simmaps)
+#> [1] 100
+identical(names(grafted_simmaps), names(flat_phylos))
+#> [1] TRUE
+
+# Total branch length in each state in the first grafted phylogenies
+time_per_state <- t(sapply(grafted_simmaps, function (x) colSums(x$mapped.edge)))
+head(round(time_per_state, 1))
+#>              blue green  red
+#> map_1_sim_1 119.9  90.2 57.1
+#> map_1_sim_2 121.0  91.1 56.7
+#> map_1_sim_3 114.9 100.4 59.7
+#> map_1_sim_4 112.5  92.2 55.2
+#> map_1_sim_5 114.3  84.3 59.6
+#> map_1_sim_6 121.7  85.1 55.4
+```
 
 ## Next steps
 
