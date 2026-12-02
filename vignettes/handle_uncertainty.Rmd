@@ -449,7 +449,7 @@ head(round(time_per_state, 1))
 
 ```
 
-With the maps of **several traits**, each element of the list is a list of simmaps, one per trait. Use the argument `trait` (position or name) to extract the simmaps of one trait only.
+With the maps of **several traits**, the output is a list with **one element per trait**, named after the traits, each being a list of simmaps as above. Use the argument `trait` (names or positions, one or several) to extract the simmaps of some of the traits only; the default `trait = NULL` extracts all of them.
 
 ## 5/ Summary of the output formats
 
@@ -462,9 +462,10 @@ The format of the output of `graft_missing_taxa()` (and of `graft_missing_clades
 | a `multiSimmap`, or a list of `multiSimmap`s (one per trait) with P maps each | `1` | a list of P `phylo` | `map_1`, ..., `map_P` (or the names of the maps) |
 | a `multiSimmap`, or a list of `multiSimmap`s (one per trait) with P maps each | `N > 1` | a list of P `multiPhylo` of N phylogenies | list: `map_k`; phylogenies in the element `map_k`: `map_k_sim_1`, ..., `map_k_sim_N` |
 | any of the above, after `flatten_grafted_phylogenies()` | any | a single `multiPhylo` of all the phylogenies | as above (`map_k_sim_j`, `map_k`, or `sim_j`) |
+| any of the above with `return_simmap = TRUE`, after `flatten_grafted_simmaps()` | any | a single list of the updated simmaps of all the phylogenies (not a `multiSimmap`). With the maps of several traits: a list with one element per trait, each a list of simmaps | the names of the phylogenies, as above (`map_k_sim_j`, `map_k`, or `sim_j`); with several traits, the names of the traits at the first level |
 
 Whatever the format, **each grafted phylogeny has the same elements**: `$grafted_tips` and `$grafted_edges` (what was grafted) and `$simmap` (the updated map, or a list of maps with one per trait, if a `simmap` was provided).
-`flatten_grafted_simmaps()` extracts the updated maps of all the phylogenies into a single list.
+`flatten_grafted_simmaps()` extracts the updated maps of all the phylogenies into a single list (one per trait with several traits).
 The attributes `"seeds"`, `"failed"` and `"failed_maps"` document the reproducibility and the failures.
 
 
