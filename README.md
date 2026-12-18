@@ -37,7 +37,7 @@ phylogeny where each missing lineage can be grafted.
 
 - [Summary](#summary)
   - [Why use phylograftR?](#why-use)
-  - [What novelties does phylograftR bring?](#novelties)
+  - [What does phylograftR add to existing approaches?](#novelties)
   - [When to use phylograftR?](#when-to-use)
 - [The phylograftR workflow](#workflow)
 - [Applications](#applications)
@@ -77,7 +77,7 @@ uncertain.
 
 <a id="novelties"></a>
 
-### What novelties does phylograftR bring?
+### What does phylograftR add to existing approaches?
 
 **phylograftR** builds on the **TACT framework** (Taxonomic Addition for
 Complete Trees; *Chang et al., 2019*), a stochastic polytomy resolver
@@ -86,13 +86,14 @@ taxonomic groups, with divergence times drawn from birth-death models
 fitted locally on each target group, so that diversification rates can
 vary across the tree.
 
-**phylograftR** brings this approach to R and extends it in three ways:
+**phylograftR** brings this approach to R and extends it:
 
-- **Excluded subclades.** Taxonomic assignments can also tell where a
-  taxon does *NOT* belong: subclades of the target clade can be excluded
-  from grafting. For instance, if a missing lineage from the Neotropics
-  is to be grafted within its target Genus, you may wish to prevent it
-  within a subclade that occur exclusively in Afrotropics.
+- **Excluded subclades.** Taxonomic assignments can be used to
+  explicitly tell where a taxon does *NOT* belong: **specific
+  subclades** of the target clade can be **excluded from grafting**. For
+  instance, if a missing lineage from the Neotropics is to be grafted
+  within its target Genus, you may wish to prevent it within a subclade
+  that occurs exclusively in Afrotropics.
 - **Species attributes.** Grafting can be restricted to the parts of the
   target clade branches whose state is compatible with the known
   attributes of the missing taxon to graft. This is equivalent to using
@@ -101,11 +102,19 @@ vary across the tree.
   restrictions. States can be categorical traits, discretized continuous
   traits, or biogeographic ranges.
 - **Missing clades.** Besides single taxa, entire missing clades can be
-  grafted as a unit, sister to a clade of the backbone phylogeny, with
-  their internal diversification process simulated under the same
-  birth-death model than their sister-clade. Both types of missing
-  lineages (taxa and clades) can be grafted in one unique run with
-  `graft_missing_taxa_and_clades()`.
+  grafted as a unit, **sister to a chosen clade of the backbone
+  phylogeny**, with their internal diversification process simulated
+  under the same birth-death model as their sister-clade. Both types of
+  missing lineages (taxa and clades) can be grafted in one unique run
+  with `graft_missing_taxa_and_clades()`.
+- **Per-taxon control of the constraints.** Each missing taxon has its
+  own target clade, excluded subclades and stem availability options,
+  defined from taxonomic names or levels, or **directly from nodes of
+  the backbone** (pairs of tips or node IDs).
+- **Species not grafted.** The total richness of each clade can include
+  species that are not grafted (e.g., undescribed or poorly known
+  species), to fit the birth-death models with sampling fractions that
+  account for those **unsampled species**.
 
 Grafting is stochastic, so **phylograftR** is designed to produce *sets*
 of grafted phylogenies (several simulations, and optionally several
@@ -121,7 +130,9 @@ Grafting is most useful when:
 
 - the backbone phylogeny is moderately to strongly incomplete;
 - you have reliable taxonomic information to place the missing taxa;
-- your downstream analysis requires them as tips of the tree.
+- your downstream analysis requires them as tips of the tree;
+- you want to use **species attributes** (i.e., trait or range data) to
+  refine the placement of the missing lineages.
 
 Analyses that can directly use **sampling fractions**, or that run on a
 well-sampled phylogeny, may not benefit from the additional complexity.
@@ -281,7 +292,7 @@ true phylogenetic signal of traits and inflate the estimated rates of
 trait evolution (see *Rabosky, 2015*).
 
 On the contrary, constraining the grafting with the states of a trait
-forces grafted taxa to inherit the states/ranges of their grafted point.
+forces grafted taxa to inherit the states/ranges of their graft point.
 This forces a correlation between the attribute and the phylogeny, which
 is expected to inflate its phylogenetic signal and the support for
 state-dependent models.
@@ -324,8 +335,8 @@ For the **TACT framework**:
 
 > Chang, J., Rabosky, D. L., & Alfaro, M. E. (2019). Estimating
 > diversification rates on incompletely-sampled phylogenies: theoretical
-> concerns and practical solutions. *Systematic Biology*.
-> <https://doi.org/10.1093/sysbio/syz081>
+> concerns and practical solutions. *Systematic Biology*, 69(3),
+> 602-611. <https://doi.org/10.1093/sysbio/syz081>
 
 On the limits of using grated phylogenies in downstream comparative
 analyses:
@@ -668,15 +679,15 @@ Once published, cite the **associated paper** directly:
 > modeling, taxonomic assignments, and species attributes. (DOI TBA)
 
 <br> **phylograftR** extends the **TACT framework** to enable the
-identification of exclusive subclades where NOT to graft missing species
-based on taxonomic assignments and/or species attributes. Please cite
-the TACT paper as a foundation work for the development of
-**phylograftR**:
+selection and identification of user-defined exclusive subclades where
+NOT to graft missing species based on taxonomic assignments and/or
+species attributes. Please cite the TACT paper as a foundation work for
+the development of **phylograftR**:
 
 > Chang, J., Rabosky, D. L., & Alfaro, M. E. (2019). Estimating
 > diversification rates on incompletely-sampled phylogenies: theoretical
-> concerns and practical solutions. *Systematic Biology*.
-> <https://doi.org/10.1093/sysbio/syz081>
+> concerns and practical solutions. *Systematic Biology*, 69(3),
+> 602-611. <https://doi.org/10.1093/sysbio/syz081>
 
 **TACT** is available as Python-based software at:
 <https://tact.jonathanchang.org/>
